@@ -82,7 +82,13 @@ export function seededRandom(seed: string): Random {
 }
 
 /** Below 1, so that New York does not show up ten times as often as Oslo. */
-const FAME_POWER = 0.5
+export const FAME_POWER = 0.5
+
+/** Picks one item, with a chance in proportion to its weight. */
+export function pickWeighted<T>(pool: T[], weight: (item: T) => number, random: Random): T {
+  let r = random() * pool.reduce((sum, x) => sum + weight(x), 0)
+  return pool.find((x) => (r -= weight(x)) < 0) ?? pool.at(-1)!
+}
 
 /**
  * Draws cities from different countries, the better known ones more often. Countries with
@@ -96,8 +102,7 @@ export function draw(pool: City[], count: number, random: Random, taken: City[] 
     const open = pool.filter((c) => ![...taken, ...picked].some((p) => p.countryCode === c.countryCode))
     if (!open.length) break
     const weight = (c: City) => c.fame ** FAME_POWER / Math.sqrt(perCountry.get(c.countryCode)!)
-    let r = random() * open.reduce((sum, c) => sum + weight(c), 0)
-    picked.push(open.find((c) => (r -= weight(c)) < 0) ?? open.at(-1)!)
+    picked.push(pickWeighted(open, weight, random))
   }
   return picked
 }

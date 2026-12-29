@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { KIND_LABELS, nearestOnFeature, pickAtlas, ROUND_LEVELS, type Feature, type FeatureKind } from './atlas'
+import { nearestOnFeature, pickAtlas, ROUND_LEVELS, type Feature } from './atlas'
 import { parseCities, seededRandom } from './cities'
 import { circleEditor, dragCircle, dragFormation, positionOf, radiusAt } from './editor'
 import { bearing, circleRing, destination, distanceKm, framing, overlap, smallestCircle, type LngLat } from './geo'
@@ -142,12 +142,25 @@ describe('encircle', () => {
 })
 
 describe('atlas', () => {
-  it('has every kind at every difficulty', () => {
+  it('has plenty of features of several kinds at every level', () => {
     expect(new Set(features.map((f) => f.id)).size).toBe(features.length)
-    for (const kind of Object.keys(KIND_LABELS) as FeatureKind[]) {
-      for (const level of ROUND_LEVELS) {
-        expect(features.filter((f) => f.kind === kind && f.level === level).length, `${kind} ${level}`).toBeGreaterThanOrEqual(3)
-      }
+    for (const f of features) expect(f.fame).toBeGreaterThan(0)
+    for (const level of ROUND_LEVELS) {
+      const own = features.filter((f) => f.level === level)
+      expect(own.length).toBeGreaterThan(40)
+      expect(new Set(own.map((f) => f.kind)).size).toBeGreaterThanOrEqual(6)
+    }
+    const level = (id: string) => feature(id).level
+    expect([level('river-nile'), level('range-alps'), level('desert-sahara')]).toEqual([1, 1, 1])
+    expect([level('river-limpopo'), level('sea-banda-sea'), level('mountain-ras-dashen')]).toEqual([3, 3, 3])
+  })
+  it('varies from day to day, with famous features more often', () => {
+    const games = Array.from({ length: 1000 }, (_, i) => pickAtlas(features, seededRandom(`v${i}`)))
+    for (const round of [0, 3, 4]) {
+      const count = new Map<string, number>()
+      for (const g of games) count.set(g[round].id, (count.get(g[round].id) ?? 0) + 1)
+      expect(count.size).toBeGreaterThan(35)
+      expect(Math.max(...count.values())).toBeLessThan(100)
     }
   })
   it('measures to the nearest part of a river, and counts anywhere inside an area as a hit', () => {

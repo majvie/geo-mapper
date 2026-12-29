@@ -29,6 +29,13 @@ page now and then. `pnpm dev:phone` does not watch files, so run it again after 
 
 Add `?seed=anything` to the address to give everyone the same first game, and `&mode=confidence` to open a tab directly.
 
+## Publishing
+
+Every push to `main` is tested, built and published to GitHub Pages by
+`.github/workflows/deploy.yml`, at <https://geomapper.vieweg.at>. The address is set in the
+repository under Settings > Pages, and in the DNS of vieweg.at as a CNAME from `geomapper` to
+`majvie.github.io`.
+
 ## Where things are
 
 | File | What it does |
@@ -48,7 +55,8 @@ Add `?seed=anything` to the address to give everyone the same first game, and `&
 | `src/components/Globe.tsx` | The globe, tapping and drawing |
 | `scripts/fame.csv` | How well known each city is, and its level 1-3; see [docs/difficulty.md](docs/difficulty.md) |
 | `scripts/populations.csv` | Population, year and source per city; edit this to correct one |
-| `scripts/atlas-features.mjs` | The Atlas list with difficulty and hints; edit this to add places |
+| `scripts/atlas-features.mjs` | The Atlas places and hints; edit this to add places |
+| `scripts/atlas-fame.csv` | How well known each Atlas place is, and its level 1-3 |
 | `scripts/build-cities.mjs` | City selection rules and exclusions |
 
 ## Scoring

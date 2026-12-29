@@ -13,8 +13,8 @@ For every city, `scripts/fame.csv` has:
   from fame (330 or more, 95 or more, below), with corrections by hand marked in the last column. Readers are not the same as
   players who can find a place: some articles are read for other reasons, such as a football club or a war.
 
-The Atlas features were ranked by the same counts and then graded by hand, in
-`scripts/atlas-features.mjs`: with 181 places, judgement beats a fixed threshold.
+The Atlas features work the same way, in `scripts/atlas-fame.csv`. Natural features have fewer
+readers than cities, so their levels start at 230 and 90.
 
 To change how hard a place is, edit its level and run `pnpm build:cities` or `pnpm build:atlas`.
 
@@ -26,5 +26,5 @@ To change how hard a place is, edit its level and run `pnpm build:cities` or `pn
 | 4 | x2 | level 1 in the rest of the world, or level 2 anywhere | level 2 |
 | 5 | x3 | level 3, anywhere | level 3 |
 
-Within a level, a city's chance grows with its fame, so truly obscure cities are possible but rare.
+Within a level, the chance of a city or feature grows with its fame, so truly obscure ones are possible but rare.
 Encircle and Constellations need several cities at once and only use levels 1 and 2.

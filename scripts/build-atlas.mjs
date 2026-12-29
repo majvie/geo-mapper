@@ -65,6 +65,14 @@ const area = (ring) => Math.abs(ring.reduce((s, [x, y], i) => {
   return s + x * v - u * y
 }, 0)) / 2
 
+/** How well known each feature is; see docs/difficulty.md. */
+const FAME = new Map(
+  (await readFile(new URL('atlas-fame.csv', import.meta.url), 'utf8')).trim().split('\n').slice(1).map((line) => {
+    const [id, , fame, level] = line.split(',')
+    return [id, { fame: Number(fame), level: Number(level) }]
+  }),
+)
+
 const files = [...new Set(Object.values(KINDS).map(([file]) => file))]
 const data = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await load(f)])))
 const out = []
@@ -72,7 +80,7 @@ const problems = []
 
 for (const [kind, list] of Object.entries(FEATURES)) {
   const [file, tolerance] = KINDS[kind]
-  for (const [level, name, hint, names, box, extra] of list) {
+  for (const [name, hint, names, box, extra] of list) {
     const parts = data[file]
       .filter(({ props }) => [props.name, props.name_en, props.label].some((n) => names.some((m) => m.toLowerCase() === n?.toLowerCase().replace(/\s+/g, ' '))))
       .flatMap(({ geometry: { type, coordinates: c } }) =>
@@ -92,9 +100,11 @@ for (const [kind, list] of Object.entries(FEATURES)) {
     // Specks around a main shape only cost space.
     const biggest = Math.max(...parts.map(area))
     const kept = shape === 'area' ? parts.filter((p) => area(p) >= biggest * 0.01) : shape === 'point' ? parts.slice(0, 1) : parts
+    const id = `${kind}-${name.replace(/^(the |Lake |Mount )/, '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-')}`
+    // A new feature counts as little known until it is graded.
+    const { fame, level } = FAME.get(id) ?? { fame: 1, level: 3 }
     out.push({
-      id: `${kind}-${name.replace(/^(the |Lake |Mount )/, '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-')}`,
-      kind, level, name, hint, shape,
+      id, kind, level, fame, name, hint, shape,
       parts: kept.map((p) => (shape === 'point' ? [p[0].slice(0, 2)] : simplify(p, tolerance)))
         .filter((p) => shape !== 'area' || p.length >= 4),
     })
