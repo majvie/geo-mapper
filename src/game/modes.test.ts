@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { KIND_LABELS, nearestOnFeature, pickAtlas, ROUND_LEVELS, type Feature, type FeatureKind } from './atlas'
 import { parseCities, seededRandom } from './cities'
 import { circleEditor, dragCircle, dragFormation, positionOf, radiusAt } from './editor'
-import { bearing, circleRing, destination, distanceKm, framing, smallestCircle, type LngLat } from './geo'
+import { bearing, circleRing, destination, distanceKm, framing, overlap, smallestCircle, type LngLat } from './geo'
 import { pickFormations, pickGroups, placed } from './groups'
 import { revealOf } from './reveal'
-import { budgetScore, encircleScore, MIN_RADIUS_KM, RADIUS_BUDGET_KM } from './scoring'
+import { budgetScore, encircleScore, formationScore, MIN_RADIUS_KM } from './scoring'
 import {
   advance, largestRadius, newGame, radiusLeft, submitGuess, totalScore, type Game, type Guess, type Mode, type Task,
 } from './state'
@@ -65,12 +65,52 @@ describe('circles', () => {
   })
 })
 
+describe('overlap', () => {
+  const circle = (center: LngLat, radiusKm: number) => circleRing({ center, radiusKm })
+  it('is 1 for the same shape, 0 for separate ones, and symmetric', () => {
+    for (const center of [[10, 50], [179, 10], [0, 80]] as LngLat[]) {
+      const a = circle(center, 800)
+      const b = circle(destination(center, 60, 500), 1000)
+      expect(overlap(a, a)).toBeCloseTo(1, 6)
+      expect(overlap(a, [...a].reverse())).toBeCloseTo(1, 6)
+      expect(overlap(a, b)).toBeCloseTo(overlap(b, a), 6)
+      expect(overlap(a, circle(destination(center, 60, 1900), 1000))).toBe(0)
+    }
+  })
+  it('matches the area ratio of nested circles and a sampled estimate', () => {
+    expect(overlap(circle([5, 5], 500), circle([5, 5], 1000))).toBeCloseTo(0.25, 2)
+    const triangle: LngLat[] = [[0, 0], [12, 1], [5, 10]]
+    const other: LngLat[] = [[3, 2], [14, 4], [4, 13]]
+    const inside = ([x, y]: LngLat, t: LngLat[]) => t.every(([ax, ay], i) => {
+      const [bx, by] = t[(i + 1) % 3]
+      return (bx - ax) * (y - ay) - (by - ay) * (x - ax) >= 0
+    })
+    let [both, any] = [0, 0]
+    for (let x = 0; x < 15; x += 0.05) for (let y = 0; y < 14; y += 0.05) {
+      const [p, q] = [inside([x, y], triangle), inside([x, y], other)]
+      if (p && q) both++
+      if (p || q) any++
+    }
+    expect(overlap(triangle, other)).toBeCloseTo(both / any, 1)
+  })
+})
+
 describe('budget', () => {
-  it('prefers a hit to a miss and a small circle to a large one', () => {
-    expect(budgetScore(MIN_RADIUS_KM, 0)).toBe(100)
-    expect(budgetScore(800, 0)).toBe(92)
-    expect(budgetScore(RADIUS_BUDGET_KM, 0)).toBe(60)
-    expect(budgetScore(MIN_RADIUS_KM, 1)).toBeLessThanOrEqual(50)
+  it('falls smoothly with the size of the circle and the distance to its edge', () => {
+    expect([25, 100, 300, 600, 1000].map((r) => budgetScore(r, 0))).toEqual([100, 96, 83, 63, 42])
+    expect(budgetScore(300, 0) - budgetScore(300, 10)).toBeLessThanOrEqual(2) // no cliff at the edge
+    expect(budgetScore(300, 500)).toBeLessThan(budgetScore(300, 100))
+  })
+  it('makes a circle about as large as the doubt the best choice', () => {
+    const random = seededRandom('strategy')
+    for (const sigma of [150, 300, 500]) {
+      const misses = Array.from({ length: 4000 }, () => sigma * Math.sqrt(-2 * Math.log(1 - random())))
+      const radii = [0.1, 0.5, 1, 1.5, 2, 3, 4].map((k) => k * sigma)
+      const mean = (r: number) => misses.reduce((sum, d) => sum + budgetScore(r, d - r), 0) / misses.length
+      const best = radii.reduce((a, b) => (mean(b) > mean(a) ? b : a)) / sigma
+      expect(best).toBeGreaterThanOrEqual(0.5)
+      expect(best).toBeLessThanOrEqual(2)
+    }
   })
   it('never lets the circles add up to more than the budget, and always leaves room for the last one', () => {
     const game = play('budget', 'x', (_, g) => ({ kind: 'circle', circle: { center: [0, 0], radiusKm: largestRadius(g) } }))
@@ -94,13 +134,10 @@ describe('encircle', () => {
       }
     }
   })
-  it('punishes missing cities, intruders and size', () => {
-    expect(encircleScore(4, 4, 0, 1000, 1000)).toBe(100)
-    expect(encircleScore(4, 4, 0, 1100, 1000)).toBe(100)
-    expect(encircleScore(4, 4, 0, 2200, 1000)).toBe(50)
-    expect(encircleScore(3, 4, 0, 900, 1000)).toBe(56)
-    expect(encircleScore(4, 4, 1, 1000, 1000)).toBe(70)
-    expect(encircleScore(0, 4, 0, 25, 1000)).toBe(0)
+  it('scores the overlap, minus 10% per city that should be outside', () => {
+    expect([1, 0.9, 0.45, 0].map((iou) => encircleScore(iou, 0))).toEqual([100, 100, 50, 0])
+    expect(encircleScore(1, 1)).toBe(90)
+    expect(encircleScore(1, 2)).toBe(80)
   })
 })
 
@@ -128,11 +165,11 @@ describe('atlas', () => {
   })
   it('picks five different kinds, and the same ones for everybody on a day', () => {
     for (const s of seeds) {
-      const five = pickAtlas(features, cities, seededRandom(s))
-      expect(new Set(five.map((x) => ('kind' in x ? x.kind : 'city'))).size).toBe(5)
-      five.forEach((x, i) => 'kind' in x && expect(x.level).toBe(ROUND_LEVELS[i]))
+      const five = pickAtlas(features, seededRandom(s))
+      expect(new Set(five.map((x) => x.kind)).size).toBe(5)
+      five.forEach((x, i) => expect(x.level).toBe(ROUND_LEVELS[i]))
     }
-    const ids = (s: string) => pickAtlas(features, cities, seededRandom(s)).map((x) => x.id)
+    const ids = (s: string) => pickAtlas(features, seededRandom(s)).map((x) => x.id)
     expect(ids('2026-12-29')).toEqual(ids('2026-12-29'))
     expect(ids('2026-12-29')).not.toEqual(ids('2026-12-30'))
   })
@@ -142,25 +179,27 @@ describe('constellations', () => {
   it('has the true shape, and starts well away from the answer', () => {
     for (const s of seeds) {
       const rounds = pickFormations(cities, seededRandom(s))
-      expect(rounds.map((f) => f.moves)).toEqual(['move', 'rotate', 'rotate', 'resize', 'resize'])
       for (const f of rounds) {
         const { center } = f.start
         const truth = f.cities.map((c) => c.location)
         placed(f, f.start).forEach((p, i) => expect(distanceKm(p, truth[i])).toBeGreaterThan(500))
         expect(Math.abs(center[1])).toBeLessThanOrEqual(45)
-        expect(f.start.scale === 1).toBe(f.moves !== 'resize')
-        expect(f.start.rotation === 0).toBe(f.moves === 'move')
+        expect(Math.abs(Math.log(f.start.scale))).toBeGreaterThan(0.3)
+        expect(f.start.rotation).toBeGreaterThanOrEqual(50)
       }
     }
   })
-  it('follows a dragged city, but only as far as the round allows', () => {
-    const [move, rotate, , resize] = pickFormations(cities, seededRandom('drag'))
-    const target = destination(resize.start.center, 200, 1500)
-    expect(distanceKm(placed(resize, dragFormation(resize, resize.start, '1', target))[1], target)).toBeLessThan(0.01)
-    const turned = dragFormation(rotate, rotate.start, '1', destination(rotate.start.center, 200, 1500))
-    expect(turned.scale).toBe(1)
-    expect(turned.rotation).not.toBe(rotate.start.rotation)
-    expect(dragFormation(move, move.start, '1', target)).toEqual(move.start)
+  it('follows a dragged city, which turns and resizes the formation', () => {
+    const [f] = pickFormations(cities, seededRandom('drag'))
+    const target = destination(f.start.center, 200, f.offsets[1].km * 1.3)
+    const moved = dragFormation(f, f.start, '1', target)
+    expect(distanceKm(placed(f, moved)[1], target)).toBeLessThan(0.01)
+    expect(moved.scale).toBeCloseTo(1.3, 6)
+    expect(moved.center).toEqual(f.start.center)
+  })
+  it('does not reward the right spot with the cities in the wrong corners', () => {
+    expect(formationScore(1, 3, 3)).toBe(100)
+    expect(formationScore(0.95, 0, 3)).toBe(0)
   })
 })
 
@@ -169,7 +208,7 @@ describe('full games', () => {
     switch (task.kind) {
       case 'city': return { kind: 'point', point: task.city.location }
       case 'feature': return { kind: 'point', point: task.feature.parts[0][0] }
-      case 'group': return { kind: 'circle', circle: { ...task.group.best, radiusKm: task.group.best.radiusKm * 1.05 } }
+      case 'group': return { kind: 'circle', circle: task.group.best }
       case 'formation': {
         const points = task.formation.cities.map((c) => c.location)
         // The true centre, seen from any city through its offset.
@@ -196,6 +235,6 @@ describe('full games', () => {
     const scores = seeds.map((s) => totalScore(play('constellations', s, (t) => ({
       kind: 'placement', placement: t.kind === 'formation' ? t.formation.start : { center: [0, 0], rotation: 0, scale: 1 },
     }))))
-    expect(scores.reduce((a, b) => a + b) / scores.length).toBeLessThan(150)
+    expect(scores.reduce((a, b) => a + b) / scores.length).toBeLessThan(20)
   })
 })

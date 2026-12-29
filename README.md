@@ -6,8 +6,8 @@ A browser geography game inspired by [MapTap](https://maptap.gg/): find five cit
 - **Confidence**: draw a loop around where you think it is. Smaller loops are worth more, if they catch the city.
 - **Population**: tap the city, then guess how many people live there.
 - **Budget**: catch five cities in circles, with one shared amount of radius for all of them.
-- **Encircle**: draw the smallest circle around a group of cities, while keeping others out.
-- **Atlas**: a daily set of five rivers, lakes, mountains, deserts, islands, seas, landforms or cities.
+- **Encircle**: match the smallest circle around a group of cities, while keeping others out.
+- **Atlas**: a daily set of five rivers, lakes, mountains, deserts, islands, seas or landforms.
 - **Constellations**: move, turn and resize a triangle of three cities until it fits the map.
 
 Everything runs in the browser; there is no server.
@@ -46,6 +46,7 @@ Add `?seed=anything` to the address to give everyone the same first game, and `&
 | `src/game/population.ts` | Population slider range and scale |
 | `src/game/share.ts` | The WhatsApp and copy text |
 | `src/components/Globe.tsx` | The globe, tapping and drawing |
+| `scripts/fame.csv` | How well known each city is, and its level 1-3; see [docs/difficulty.md](docs/difficulty.md) |
 | `scripts/populations.csv` | Population, year and source per city; edit this to correct one |
 | `scripts/atlas-features.mjs` | The Atlas list with difficulty and hints; edit this to add places |
 | `scripts/build-cities.mjs` | City selection rules and exclusions |
@@ -62,4 +63,7 @@ The imagery and city licences require credit. It is shown on the results screen;
 - Cities: [GeoNames](https://www.geonames.org), CC BY 4.0.
 - Populations: mostly Wikipedia and Wikidata, with year; see [docs/populations.md](docs/populations.md).
 - Imagery: NASA EOSDIS GIBS (Blue Marble) and [Sentinel-2 cloudless](https://s2maps.eu) by EOX.
+- Difficulty: page views from the [Wikimedia dumps](https://dumps.wikimedia.org/other/pageviews/), public domain.
+- Flags: [flag-icons](https://github.com/lipis/flag-icons), MIT.
+- `public/tiles`: the zoomed-out globe from NASA GIBS, stored here so that it shows at once.
 - Borders: Natural Earth, via `world-atlas`. Atlas shapes: Natural Earth directly (public domain).

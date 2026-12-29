@@ -44,6 +44,19 @@ button.primary:hover:not(:disabled) { background: #7cecff; }
 .globe .maplibregl-canvas-container, .globe .maplibregl-canvas { touch-action: none !important; }
 .globe.is-aiming .maplibregl-canvas-container.maplibregl-interactive { cursor: crosshair; }
 
+.globe-placeholder { position: fixed; inset: 0; display: grid; place-items: center; }
+.globe-placeholder::before {
+  content: ''; width: min(94vw, 86vh); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #1b3f73, #0a1c3c 70%, #06102a);
+  box-shadow: 0 0 40px #3b7ddd55; animation: breathe 1.6s ease-in-out infinite alternate;
+}
+@keyframes breathe { from { opacity: 0.55; } }
+.outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.outline path { fill: var(--accent); fill-opacity: 0.25; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+
+.flag { display: inline-block; width: auto; height: 0.85em; border-radius: 2px; vertical-align: -0.05em; }
+h1 .flag { height: 1.05em; margin-left: 4px; vertical-align: -0.16em; box-shadow: 0 0 0 1px #fff5; }
+
 /* The header stays within 15% of the screen height; keep it that way. */
 .hud {
   position: fixed; z-index: 2; pointer-events: none;
@@ -110,6 +123,7 @@ h1 small { display: inline-block; font-size: 0.85rem; }
 .card-city { font-weight: 600; margin-bottom: 6px; }
 .card-score { font-size: 2.2rem; font-weight: 700; line-height: 1; color: var(--accent); text-align: center; white-space: nowrap; }
 .card-score small { margin-top: 4px; }
+.penalty { font-size: 0.85rem; color: #ffb454; }
 .bonus { font-size: 0.85rem; color: #7ee2a8; }
 .card b { color: var(--accent); }
 .card button { flex-shrink: 0; }
@@ -122,6 +136,10 @@ h1 small { display: inline-block; font-size: 0.85rem; }
 .summary li { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--edge); }
 .summary li span:nth-child(2) { flex: 1; }
 .summary li span:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.preview { margin: 0 0 12px; padding: 10px 14px; background: #ffffff10; border-radius: 14px; }
+.preview figcaption { margin-bottom: 4px; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.preview pre { margin: 0; font: inherit; font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .credits { margin-top: 14px; font-size: 0.7rem; line-height: 1.4; text-align: center; color: var(--muted); }
@@ -144,6 +162,11 @@ h1 small { display: inline-block; font-size: 0.85rem; }
 .pin-center { z-index: 2; }
 .pin-center::before { inset: 0; }
 .pin-center::after { content: '✥'; font-size: 1.1rem; line-height: 1; }
+.has-small-circle .pin-edge { visibility: hidden; }
+.has-small-circle .pin-center { width: 6px; height: 6px; border: 0; background: #fff; }
+.has-small-circle .pin-center::before { inset: -14px; }
+.has-small-circle .pin-center::after { content: none; }
+.has-small-circle .outline path { stroke-width: 2; }
 .pin-edge, .pin-city { z-index: 1; background: var(--accent); }
 .pin span {
   position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); white-space: nowrap;

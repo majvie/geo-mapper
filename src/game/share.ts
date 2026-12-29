@@ -28,7 +28,7 @@ export function challengeUrl(game: Game, page: string): string {
 export function shareText(game: Game, page: string): string {
   const lines = [
     `🌍 Geo Mapper · ${gameTitle(game)}`,
-    game.results.map((r) => `${scoreEmoji(r.score)} ${r.score}`).join('  '),
+    game.results.map((r) => `${scoreEmoji(r.score)} ${r.score}`).join('    '),
     `Total: ${totalScore(game)}/${maxScore(game)}`,
   ]
   // A link to a computer at home would not work for anyone else.

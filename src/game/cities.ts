@@ -11,6 +11,10 @@ export interface City {
   /** Year of the population figure, or null if unknown. */
   populationYear: number | null
   isCapital: boolean
+  /** How well known it is: 1 (most people), 2 (many) or 3 (few). */
+  level: number
+  /** Daily Wikipedia readers, which decides how often it appears within its level. */
+  fame: number
   /** Id of the country in the border map. */
   countryShape: string
 }
@@ -45,6 +49,8 @@ export function parseCities(csv: string): City[] {
     population: Number(r.population),
     populationYear: r.population_year ? Number(r.population_year) : null,
     isCapital: r.is_capital === '1',
+    level: Number(r.level),
+    fame: Number(r.fame),
     countryShape: r.country_shape,
   }))
 }
@@ -55,12 +61,11 @@ export async function loadCities(): Promise<City[]> {
   return parseCities(await res.text())
 }
 
-/** Rounds 1-3: Europe, South America, the US and Canada. Rounds 4-5: everywhere else. */
+/** Rounds 1-3 are in Europe, South America, the US and Canada. */
 export function isWesternPool(city: City): boolean {
   return city.continent === 'EU' || city.continent === 'SA' || ['US', 'CA'].includes(city.countryCode)
 }
-const WESTERN_ROUNDS = 3
-const WORLD_ROUNDS = 2
+export const isElsewhere = (city: City) => !isWesternPool(city)
 
 export type Random = () => number
 
@@ -76,29 +81,35 @@ export function seededRandom(seed: string): Random {
   }
 }
 
+/** Below 1, so that New York does not show up ten times as often as Oslo. */
+const FAME_POWER = 0.5
+
 /**
- * Draws a country first and then one of its cities, never repeating a country.
- * Countries are weighted by the square root of their city count; otherwise China,
- * with about 150 cities over a million, would dominate the last two rounds.
+ * Draws cities from different countries, the better known ones more often. Countries with
+ * many cities are held back; otherwise China and India would dominate.
  */
-export function draw(pool: City[], count: number, random: Random): City[] {
-  const byCountry = new Map<string, City[]>()
-  for (const c of pool) byCountry.set(c.countryCode, [...(byCountry.get(c.countryCode) ?? []), c])
+export function draw(pool: City[], count: number, random: Random, taken: City[] = []): City[] {
   const picked: City[] = []
-  while (picked.length < count && byCountry.size > 0) {
-    const entries = [...byCountry]
-    let r = random() * entries.reduce((sum, [, cities]) => sum + Math.sqrt(cities.length), 0)
-    const [code, cities] = entries.find(([, cs]) => (r -= Math.sqrt(cs.length)) < 0) ?? entries.at(-1)!
-    picked.push(cities[Math.floor(random() * cities.length)])
-    byCountry.delete(code)
+  const perCountry = new Map<string, number>()
+  for (const c of pool) perCountry.set(c.countryCode, (perCountry.get(c.countryCode) ?? 0) + 1)
+  while (picked.length < count) {
+    const open = pool.filter((c) => ![...taken, ...picked].some((p) => p.countryCode === c.countryCode))
+    if (!open.length) break
+    const weight = (c: City) => c.fame ** FAME_POWER / Math.sqrt(perCountry.get(c.countryCode)!)
+    let r = random() * open.reduce((sum, c) => sum + weight(c), 0)
+    picked.push(open.find((c) => (r -= weight(c)) < 0) ?? open.at(-1)!)
   }
-  // Smaller cities are harder to place, so they come later.
-  return picked.sort((a, b) => b.population - a.population)
+  return picked
 }
 
+/**
+ * The harder the city, the more it counts: rounds 1-3 (x1) are well-known western cities,
+ * round 4 (x2) is a known city elsewhere or a less obvious western one, and round 5 (x3) a
+ * lesser-known one anywhere. The levels are explained in docs/difficulty.md.
+ */
 export function pickCities(cities: City[], random: Random): City[] {
-  return [
-    ...draw(cities.filter(isWesternPool), WESTERN_ROUNDS, random),
-    ...draw(cities.filter((c) => !isWesternPool(c)), WORLD_ROUNDS, random),
-  ]
+  const easy = draw(cities.filter((c) => isWesternPool(c) && c.level === 1), 3, random).sort((a, b) => b.fame - a.fame)
+  const medium = draw(cities.filter((c) => c.level === 2 || (c.level === 1 && isElsewhere(c))), 1, random, easy)
+  const hard = draw(cities.filter((c) => c.level === 3), 1, random, [...easy, ...medium])
+  return [...easy, ...medium, ...hard]
 }

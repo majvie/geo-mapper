@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal, flushSync } from 'react-dom'
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { enclosing, framing, regionFromStroke, unwrap, type LngLat, type Region } from '../game/geo'
+import { distanceKm, EARTH_RADIUS_KM, enclosing, framing, regionFromStroke, unwrap, type LngLat, type Region } from '../game/geo'
 import type { Editor, Handle } from '../game/editor'
 import type { Pin, Reveal } from '../game/reveal'
 
@@ -11,18 +12,25 @@ maplibregl.setWorkerUrl(workerUrl)
 
 const HOLD_MS = 350
 const MOVE_TOLERANCE_PX = 6
+const SMALL_CIRCLE_PX = 26
 const EMPTY = { type: 'FeatureCollection', features: [] } as GeoJSON.FeatureCollection
 
 const STYLE: StyleSpecification = {
   version: 8,
   projection: { type: 'globe' },
   sources: {
+    // The zoomed-out globe is part of this site, so it shows without waiting for NASA.
+    overview: {
+      type: 'raster', tiles: [new URL(`${import.meta.env.BASE_URL}tiles/`, document.baseURI).href + '{z}/{y}/{x}.jpg'],
+      tileSize: 256, maxzoom: 2,
+    },
     marble: {
       type: 'raster',
       tiles: [
         'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
       ],
       tileSize: 256,
+      minzoom: 3,
       maxzoom: 8,
     },
     sentinel: {
@@ -38,6 +46,7 @@ const STYLE: StyleSpecification = {
     line: { type: 'geojson', data: EMPTY },
   },
   layers: [
+    { id: 'overview', type: 'raster', source: 'overview', paint: { 'raster-saturation': 0.1 } },
     { id: 'marble', type: 'raster', source: 'marble', paint: { 'raster-saturation': 0.1 } },
     {
       id: 'sentinel', type: 'raster', source: 'sentinel', minzoom: 5,
@@ -86,6 +95,19 @@ function wholeGlobeZoomAt(w: number, h: number, lat: number) {
 function wholeGlobeZoom(map: maplibregl.Map) {
   const { clientWidth: w, clientHeight: h } = map.getContainer()
   return wholeGlobeZoomAt(w, h, map.getCenter().lat)
+}
+
+/** Outline as an SVG path in screen coordinates, without the part behind the globe. */
+function screenPath(map: maplibregl.Map, ring: LngLat[]): string {
+  const middle = map.getCenter()
+  const { clientHeight } = map.getContainer()
+  // The camera is 1.5 screen heights away, so it sees a little less than half of the globe.
+  const radius = (512 * 2 ** map.getZoom()) / (2 * Math.PI * Math.cos((middle.lat * Math.PI) / 180))
+  const horizonKm = Math.acos(radius / (radius + 1.5 * clientHeight)) * EARTH_RADIUS_KM
+  const points = ring
+    .filter((p) => distanceKm([middle.lng, middle.lat], p) < horizonKm)
+    .map((p) => map.project(p))
+  return points.length > 2 ? `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}Z` : ''
 }
 
 /** Outline as drawable polygon; outlines around a pole are closed over the pole. */
@@ -147,6 +169,8 @@ interface Props {
   /** The player zoomed the globe. */
   onZoom: () => void
   borders: LngLat[][]
+  /** The globe is on screen; time to load what is needed later. */
+  onReady: () => void
 }
 
 export function Globe(props: Props) {
@@ -157,6 +181,7 @@ export function Globe(props: Props) {
   useEffect(() => { latest.current = props })
 
   const { canDraw, roundKey, guessing, drawTool, region, draft, editor, reveal, borders } = props
+  const outline = useRef<SVGPathElement>(null)
   const handles = useRef(new Map<string, maplibregl.Marker>())
   const handleIds = editor?.handles.map((h) => h.id).join() ?? ''
 
@@ -265,7 +290,10 @@ export function Globe(props: Props) {
     window.addEventListener('pointercancel', up)
     canvas.addEventListener('contextmenu', noMenu)
 
-    m.on('load', () => setMap(m))
+    m.on('load', () => {
+      setMap(m)
+      latest.current.onReady()
+    })
     m.on('wheel', () => latest.current.onZoom()) // wheel zooms carry no originalEvent below
     m.on('zoomstart', (e) => {
       if (e.originalEvent) latest.current.onZoom() // not for our own camera moves
@@ -289,9 +317,29 @@ export function Globe(props: Props) {
   }, [map, drawTool, guessing, canDraw])
 
   useEffect(() => {
-    const ring = region?.ring ?? editor?.ring ?? reveal?.ring
+    const ring = region?.ring ?? reveal?.ring
     if (map) setData(map, 'region', ring ? toPolygon(ring) : null)
-  }, [map, region, editor, reveal])
+  }, [map, region, reveal])
+
+  // A shape being adjusted is drawn in the page, not by the map: the map draws shapes a few
+  // frames late, so the outline would trail behind its handles.
+  useLayoutEffect(() => {
+    if (!map) return
+    const [center, edge] = editor?.handles ?? []
+    const draw = () => {
+      outline.current?.setAttribute('d', editor ? screenPath(map, editor.ring) : '')
+      // Full-size handles would hide a small circle.
+      const small = edge?.kind === 'edge' && map.project(center.at).dist(map.project(edge.at)) < SMALL_CIRCLE_PX
+      map.getCanvasContainer().classList.toggle('has-small-circle', small)
+    }
+    draw()
+    map.on('move', draw)
+    map.on('resize', draw)
+    return () => {
+      map.off('move', draw)
+      map.off('resize', draw)
+    }
+  }, [map, editor])
 
   // Handles stay the same markers while they are dragged; only their position is updated.
   useEffect(() => {
@@ -301,7 +349,9 @@ export function Globe(props: Props) {
       const marker = new maplibregl.Marker({ element: pin(kind, label), draggable: true }).setLngLat(at).addTo(map)
       marker.on('drag', () => {
         const { lng, lat } = marker.getLngLat()
-        latest.current.onHandle(id, [((lng + 540) % 360) - 180, lat])
+        // Update right away. Otherwise the marker is painted under the finger first and then
+        // jumps to where the shape allows it to be.
+        flushSync(() => latest.current.onHandle(id, [((lng + 540) % 360) - 180, lat]))
       })
       markers.set(id, marker)
     }
@@ -310,7 +360,7 @@ export function Globe(props: Props) {
       markers.clear()
     }
   }, [map, handleIds, roundKey])
-  useEffect(() => {
+  useLayoutEffect(() => {
     for (const { id, at } of editor?.handles ?? []) handles.current.get(id)?.setLngLat(at)
   }, [editor])
 
@@ -360,5 +410,13 @@ export function Globe(props: Props) {
     }
   }, [map, reveal])
 
-  return <div ref={container} className={`globe ${guessing && (!canDraw || drawTool) ? 'is-aiming' : ''}`} />
+  const aiming = guessing && (!canDraw || drawTool)
+  return (
+    <>
+      {/* Stands in for the globe until its images are there. */}
+      {!map && <div className="globe-placeholder" />}
+      <div ref={container} className={`globe ${aiming ? 'is-aiming' : ''}`} />
+      {map && createPortal(<svg className="outline"><path ref={outline} /></svg>, map.getCanvasContainer())}
+    </>
+  )
 }

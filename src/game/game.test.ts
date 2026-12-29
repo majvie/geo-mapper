@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Feature } from './atlas'
-import { isWesternPool, parseCities, parseCsv, pickCities, seededRandom } from './cities'
+import { isElsewhere, isWesternPool, parseCities, parseCsv, pickCities, seededRandom } from './cities'
 import { distanceKm, greatCircle, nearestOnOutline, regionContains, regionFromStroke, type LngLat } from './geo'
 import { readCountries } from './countries'
 import { confidenceScore, distanceScore, locationScore, insideScore, populationScore } from './scoring'
@@ -74,12 +74,27 @@ describe('dataset', () => {
 })
 
 describe('city selection', () => {
-  it('always gives 3 western then 2 other cities, all from different countries', () => {
-    for (let s = 0; s < 500; s++) {
-      const five = pickCities(cities, seededRandom(`s${s}`))
-      expect(five.map(isWesternPool)).toEqual([true, true, true, false, false])
+  const games = Array.from({ length: 500 }, (_, s) => pickCities(cities, seededRandom(`s${s}`)))
+  it('gets harder: three well-known western cities, a known one, then a lesser-known one', () => {
+    for (const five of games) {
+      expect(five.slice(0, 3).every((c) => isWesternPool(c) && c.level === 1)).toBe(true)
+      expect(five[3].level === 2 || (five[3].level === 1 && isElsewhere(five[3]))).toBe(true)
+      expect(five[4].level).toBe(3)
       expect(new Set(five.map((c) => c.countryCode)).size).toBe(5)
     }
+  })
+  it('varies, without letting one country or obscure cities take over', () => {
+    for (const round of [0, 3, 4]) {
+      const count = new Map<string, number>()
+      for (const five of games) count.set(five[round].countryCode, (count.get(five[round].countryCode) ?? 0) + 1)
+      expect(count.size).toBeGreaterThan(10)
+      expect(Math.max(...count.values())).toBeLessThan(games.length * 0.25)
+    }
+  })
+  it('grades cities sensibly', () => {
+    const level = (name: string) => cities.find((c) => c.name === name)!.level
+    for (const name of ['Paris', 'London', 'Rome', 'New York City', 'Tokyo', 'Cairo']) expect(level(name), name).toBe(1)
+    for (const name of ['Linyi', 'Xinyang', 'Yongzhou']) expect(level(name), name).toBe(3)
   })
   it('repeats for the same seed', () => {
     const ids = (seed: string) => pickCities(cities, seededRandom(seed)).map((c) => c.id)

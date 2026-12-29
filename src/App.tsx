@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import bordersUrl from 'world-atlas/countries-50m.json?url'
 import { Chips } from './components/Chips'
 import { CirclePanel } from './components/CirclePanel'
-import { Globe } from './components/Globe'
+import { Flag, preloadFlag } from './components/Flag'
 import { PopulationPicker } from './components/PopulationPicker'
 import { ResultCard } from './components/ResultCard'
 import { Summary } from './components/Summary'
@@ -12,7 +12,7 @@ import { loadCountries, NO_COUNTRIES, type Countries } from './game/countries'
 import { restoreDaily, saveDaily } from './game/daily'
 import { circleEditor, dragCircle, dragFormation, formationEditor, type CircleDraft } from './game/editor'
 import type { LngLat, Region } from './game/geo'
-import type { Moves, Placement } from './game/groups'
+import type { Placement } from './game/groups'
 import { revealOf } from './game/reveal'
 import { formatArea, formatKm } from './game/format'
 import { populationRange } from './game/population'
@@ -23,22 +23,21 @@ import {
   type Game, type Guess, type Mode, type Task,
 } from './game/state'
 
+// The globe is most of the code. Loading it separately lets the page itself appear first.
+const globe = import('./components/Globe')
+const Globe = lazy(() => globe.then((m) => ({ default: m.Globe })))
+
 const HELP: Record<Mode, string> = {
   classic: 'Rotate the globe, then tap as close to the city as you can.',
   confidence: 'Find the spot, then draw a circle around it. Smaller areas score more, but only if you catch the city.',
   population: 'Tap where the city is, then guess how many people live there. Each counts for half.',
   budget: `You have ${formatKm(RADIUS_BUDGET_KM)} of circle radius for all five cities. Save it for the ones you are unsure about.`,
-  encircle: 'Draw the smallest circle that contains all the green cities and none of the orange ones.',
-  atlas: 'Today’s five places. Tap anywhere on a river or inside a sea, desert or island; only the nearest part counts.',
-  constellations: 'These three cities are in the right formation, but in the wrong place. Put them where they belong.',
+  encircle: 'Match the smallest circle around the green cities. Each orange city inside costs 10%.',
+  atlas: 'Today’s five places. Anywhere on a river or inside a sea, desert or island is right.',
+  constellations: 'This triangle of cities is in the wrong place, turned and resized. Match the real one.',
 }
 
-const MOVE_HELP: Record<Moves, string> = {
-  move: 'Drag ✥ or tap the globe to move the cities',
-  rotate: 'Drag ✥ to move · drag a city to turn',
-  resize: 'Drag ✥ to move · drag a city to turn and resize',
-}
-const DEFAULT_RADIUS_KM = 500
+const DEFAULT_RADIUS_KM = { budget: 200, encircle: 500 }
 const MAX_RADIUS_KM = 5_000
 
 /** `?seed=anything` gives everyone the same five rounds; otherwise each game is random, except the daily Atlas. */
@@ -47,7 +46,15 @@ const sharedSeed = params.get('seed')
 const startMode = MODES.find((m) => m === params.get('mode')) ?? 'classic'
 const randomSeed = () => Math.random().toString(36).slice(2, 10)
 
-function Title({ task }: { task: Task }) {
+/** Answers wait at most this long for the borders, which only add the right-country bonus. */
+const BORDERS_WAIT_MS = 3_000
+let borders: Promise<Countries> | null = null
+const getBorders = (cities: City[]) => (borders ??= loadCountries(bordersUrl, cities))
+
+function Title({ task, withFlag }: { task: Task; withFlag: boolean }) {
+  if (task.kind === 'city' && withFlag) {
+    return <>Find <em>{task.city.name}</em> <Flag code={task.city.countryCode} alt="Flag of its country" /></>
+  }
   if (task.kind === 'city') return <>Find <em>{task.city.name}, {task.city.country}</em></>
   if (task.kind === 'group') return <>Circle <em>these {task.group.include.length} cities</em></>
   if (task.kind === 'formation') return <>Place <em>{task.formation.cities.map((c) => c.name).join(', ')}</em></>
@@ -58,11 +65,12 @@ function Title({ task }: { task: Task }) {
 export function App() {
   const [cities, setCities] = useState<City[] | null>(null)
   const [features, setFeatures] = useState<Feature[]>([])
-  const [countries, setCountries] = useState<Countries>(NO_COUNTRIES)
+  const [countries, setCountries] = useState<Countries | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>(startMode)
   // Each tab keeps its own game, so switching back and forth loses nothing.
-  const [games, setGames] = useState<Record<Mode, Game> | null>(null)
+  const [games, setGames] = useState<Partial<Record<Mode, Game>>>({})
+  const [ready, setReady] = useState(false)
   const [region, setRegion] = useState<Region | null>(null)
   /** Population mode: the pin that has been placed but not confirmed. */
   const [draft, setDraft] = useState<LngLat | null>(null)
@@ -77,26 +85,46 @@ export function App() {
 
   useEffect(() => {
     let current = true
-    const load = async () => {
-      const [list, shapes] = await Promise.all([loadCities(), loadFeatures()])
-      return { list, shapes, borders: await loadCountries(bordersUrl, list) }
-    }
-    load().then(
-      ({ list, shapes, borders }) => {
+    loadCities().then(
+      (list) => {
         if (!current) return
-        setCountries(borders)
         setCities(list)
-        setFeatures(shapes)
-        const first = MODES.map((m) => {
-          const game = newGame(m, list, shapes, sharedSeed ?? (m === 'atlas' ? today() : randomSeed()))
-          return [m, m === 'atlas' ? restoreDaily(game, borders.match) : game]
-        })
-        setGames(Object.fromEntries(first) as Record<Mode, Game>)
+        // Atlas has its own data, which is loaded when it is opened.
+        const first = MODES.filter((m) => m !== 'atlas').map((m) => [m, newGame(m, list, [], sharedSeed ?? randomSeed())])
+        setGames((all) => ({ ...Object.fromEntries(first), ...all }))
       },
       (e: Error) => current && setError(e.message),
     )
     return () => { current = false }
   }, [])
+
+  const wantsAtlas = mode === 'atlas'
+  useEffect(() => {
+    if (!wantsAtlas) return
+    let current = true
+    loadFeatures().then(
+      (list) => {
+        if (!current) return
+        setFeatures(list)
+        const fresh = newGame('atlas', [], list, sharedSeed ?? today())
+        setGames((all) => ({ ...all, atlas: all.atlas ?? restoreDaily(fresh, NO_COUNTRIES.match) }))
+      },
+      (e: Error) => current && setError(e.message),
+    )
+    return () => { current = false }
+  }, [wantsAtlas])
+
+  // The borders are only drawn with an answer, so they wait until the globe is there.
+  useEffect(() => {
+    if (!ready || !cities) return
+    let current = true
+    getBorders(cities).then((b) => current && setCountries(b))
+    return () => { current = false }
+  }, [ready, cities])
+  const globeReady = useCallback(() => setReady(true), [])
+
+  const { classic } = games
+  useEffect(() => classic?.tasks.forEach((t) => t.kind === 'city' && preloadFlag(t.city.countryCode)), [classic?.tasks])
 
   useEffect(() => {
     if (!hint) return
@@ -105,7 +133,10 @@ export function App() {
   }, [hint])
 
   const update = useCallback(
-    (change: (game: Game) => Game) => setGames((all) => all && { ...all, [mode]: change(all[mode]) }),
+    (change: (game: Game) => Game) => setGames((all) => {
+      const game = all[mode]
+      return game ? { ...all, [mode]: change(game) } : all
+    }),
     [mode],
   )
   const drawRegion = useCallback((next: Region | null) => {
@@ -120,19 +151,19 @@ export function App() {
 
   // The tabs do not all fit on a phone.
   const tabs = useRef<HTMLElement>(null)
-  const loaded = games !== null
   useEffect(() => {
     tabs.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
-  }, [mode, loaded])
+  }, [mode])
 
-  const atlas = games?.atlas
+  const { atlas } = games
   useEffect(() => {
     if (atlas && atlas.results.length > 0 && isDaily(atlas.seed)) saveDaily(atlas)
   }, [atlas])
 
-  const shown = games && games[mode].phase !== 'guessing' ? games[mode].results.at(-1)! : null
+  const game = games[mode]
+  const shown = game && game.phase !== 'guessing' ? game.results.at(-1)! : null
   const reveal = useMemo(() => shown && revealOf(shown), [shown])
-  const activeTask = games && games[mode].phase === 'guessing' ? games[mode].tasks[games[mode].results.length] : null
+  const activeTask = game?.phase === 'guessing' ? game.tasks[game.results.length] : null
   const editor = useMemo(() => {
     if (circle) return circleEditor(circle)
     if (activeTask?.kind !== 'formation') return null
@@ -140,14 +171,12 @@ export function App() {
   }, [activeTask, circle, placement])
 
   if (error) return <div className="message">{error}. Please reload the page.</div>
-  if (!games || !cities || !range) return <div className="message">Loading cities…</div>
 
-  const game = games[mode]
-  const round = currentRound(game)
-  const task = game.tasks[round]
-  const radiusMax = mode === 'budget' ? largestRadius(game) : MAX_RADIUS_KM
-  const guessing = game.phase === 'guessing'
-  const result = guessing ? null : game.results[round]
+  const round = game ? currentRound(game) : 0
+  const task = game?.tasks[round]
+  const radiusMax = mode === 'budget' && game ? largestRadius(game) : MAX_RADIUS_KM
+  const guessing = game?.phase === 'guessing'
+  const result = game && !guessing ? game.results[round] : null
 
   const clearGuess = () => {
     setRegion(null)
@@ -162,19 +191,23 @@ export function App() {
     setMode(next)
     clearGuess()
   }
-  const submit = (guess: Guess) => {
-    update((g) => submitGuess(g, guess, countries.match))
+  const submit = async (guess: Guess) => {
+    const late = new Promise<Countries>((resolve) => setTimeout(resolve, BORDERS_WAIT_MS, NO_COUNTRIES))
+    const usesBorders = guess.kind === 'point' || guess.kind === 'population'
+    const { match } = countries ?? (usesBorders ? await Promise.race([getBorders(cities!), late]) : NO_COUNTRIES)
+    update((g) => submitGuess(g, guess, match))
     clearGuess()
   }
   const tapGlobe = (point: LngLat) => {
+    if (!task) return
     if (mode === 'population') setDraft(point)
     else if (task.kind === 'formation') setPlacement({ ...(placement ?? task.formation.start), center: point })
     else if (task.kind === 'group' || mode === 'budget') {
-      setCircle((c) => ({ radiusKm: Math.min(DEFAULT_RADIUS_KM, radiusMax), handle: 90, ...c, center: point }))
+      setCircle((c) => ({ radiusKm: Math.min(DEFAULT_RADIUS_KM[mode === 'budget' ? 'budget' : 'encircle'], radiusMax), handle: 90, ...c, center: point }))
     } else submit({ kind: 'point', point })
   }
   const dragHandle = (id: string, to: LngLat) => {
-    if (task.kind === 'formation') setPlacement((p) => dragFormation(task.formation, p ?? task.formation.start, id, to))
+    if (task?.kind === 'formation') setPlacement((p) => dragFormation(task.formation, p ?? task.formation.start, id, to))
     else setCircle((c) => c && dragCircle(c, id, to, MIN_RADIUS_KM, radiusMax))
   }
   const circlePanel = {
@@ -183,7 +216,7 @@ export function App() {
     onConfirm: () => circle && submit({ kind: 'circle', circle: { center: circle.center, radiusKm: circle.radiusKm } }),
   }
   const playAgain = () => {
-    update(() => newGame(mode, cities, features, randomSeed()))
+    update(() => newGame(mode, cities!, features, randomSeed()))
     clearGuess()
   }
   const startDrawing = () => {
@@ -194,22 +227,25 @@ export function App() {
 
   return (
     <>
-      <Globe
-        canDraw={mode === 'confidence'}
-        roundKey={`${mode}-${game.seed}-${round}`}
-        guessing={guessing}
-        drawTool={drawTool}
-        region={region}
-        draft={draft}
-        editor={editor}
-        reveal={reveal}
-        onPoint={tapGlobe}
-        onHandle={dragHandle}
-        onRegion={drawRegion}
-        onHint={showHint}
-        onZoom={dismissHelp}
-        borders={countries.lines}
-      />
+      <Suspense fallback={<div className="globe-placeholder" />}>
+        <Globe
+          canDraw={mode === 'confidence'}
+          roundKey={`${mode}-${game?.seed}-${round}`}
+          guessing={guessing ?? false}
+          drawTool={drawTool}
+          region={region}
+          draft={draft}
+          editor={editor}
+          reveal={reveal}
+          onPoint={tapGlobe}
+          onHandle={dragHandle}
+          onRegion={drawRegion}
+          onHint={showHint}
+          onZoom={dismissHelp}
+          borders={countries?.lines ?? NO_COUNTRIES.lines}
+          onReady={globeReady}
+        />
+      </Suspense>
 
       <header className="hud">
         <div className="brand">
@@ -226,14 +262,13 @@ export function App() {
           ))}
         </nav>
         <div className="score" aria-live="polite">
-          {game.phase !== 'finished' && (
+          {game && game.phase !== 'finished' && (
             <span>Round {round + 1}/{game.tasks.length} · {ROUND_MULTIPLIERS[round]}×</span>
           )}
-          <strong>{totalScore(game)}</strong><small>/ {maxScore(game)}</small>
+          {game && <><strong>{totalScore(game)}</strong><small>/ {maxScore(game)}</small></>}
         </div>
-        {game.phase !== 'finished' && (
-          <h1><Title task={task} /></h1>
-        )}
+        {!game && <h1>Loading…</h1>}
+        {game && task && game.phase !== 'finished' && <h1><Title task={task} withFlag={mode === 'classic'} /></h1>}
       </header>
 
       <div className="bottom">
@@ -269,10 +304,10 @@ export function App() {
             )}
           </div>
         )}
-        {mode === 'population' && guessing && draft && (
+        {mode === 'population' && game && guessing && draft && range && (
           <PopulationPicker key={`${game.seed}-${round}`} range={range} onConfirm={(population) => submit({ kind: 'population', point: draft, population })} />
         )}
-        {mode === 'budget' && guessing && (
+        {mode === 'budget' && game && guessing && (
           <CirclePanel {...circlePanel}>
             <div className="budget">
               <span><strong>{formatKm(radiusLeft(game) - (circle?.radiusKm ?? 0))}</strong> radius left</span>
@@ -289,7 +324,7 @@ export function App() {
             />
           </CirclePanel>
         )}
-        {task.kind === 'group' && guessing && (
+        {task?.kind === 'group' && guessing && (
           <CirclePanel {...circlePanel}>
             <Chips title="Inside" kind="in" items={task.group.include.map((city) => ({ city }))} />
             {task.group.exclude.length > 0 && (
@@ -297,9 +332,9 @@ export function App() {
             )}
           </CirclePanel>
         )}
-        {task.kind === 'formation' && guessing && (
+        {task?.kind === 'formation' && guessing && (
           <div className="toolbar">
-            <p>{MOVE_HELP[task.formation.moves]}</p>
+            <p>Drag ✥ to move · drag a city to turn and resize</p>
             <div className="buttons">
               <button disabled={!placement} onClick={() => setPlacement(null)}>Reset</button>
               <button
@@ -312,7 +347,7 @@ export function App() {
           </div>
         )}
 
-        {game.phase === 'revealed' && result && (
+        {game?.phase === 'revealed' && result && (
           <ResultCard
             result={result}
             last={round === game.tasks.length - 1}
@@ -320,7 +355,7 @@ export function App() {
           />
         )}
       </div>
-      {game.phase === 'finished' && (
+      {game?.phase === 'finished' && (
         <Summary key={game.seed} game={game} onPlayAgain={playAgain} />
       )}
     </>

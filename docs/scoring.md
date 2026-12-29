@@ -44,24 +44,36 @@ ever more slowly. In simulations, the best circle for a player who is typically 
 300 or 600 km has a radius of 2, 1.5 and 1.25 times that distance. Always drawing tiny
 circles does clearly worse.
 
-**Budget**: 4,000 km of circle radius for five cities, all shown in advance. Catching the city
-earns 60 points, plus up to 40 for the share of the whole budget that was not spent on it:
+**Budget**: 1,500 km of circle radius for five cities, all shown in advance. Inside the circle,
+points depend on its size, on the same curve as Confidence:
 
-| Radius | 25 km | 400 km | 800 km (an even share) | 2,000 km | 4,000 km |
+| Radius | 25 km | 100 km | 300 km (an even share) | 600 km | 1,000 km |
 | --- | --- | --- | --- | --- | --- |
-| Points if inside | 100 | 96 | 92 | 80 | 60 |
+| Points if inside | 100 | 96 | 83 | 63 | 42 |
 
-Catching matters most, so the radius belongs where you are unsure, and where the multiplier is
-high. A miss earns half of what a Classic tap at that distance from the edge would.
+Outside, that amount fades by `exp(-distance to the edge / 500 km)`. Like MapTap's distance
+curve this has no cliff: just missing costs next to nothing. In simulations the best radius is
+0.5 to 2 times the player's typical error, so the budget forces a choice.
 
-**Encircle**: `100 x (share of cities caught)² x 0.7 per city that should be outside x size`.
-Size is 1 up to 1.1 times the smallest possible radius, then falls in proportion: twice the
-perfect radius halves the score. The smallest circle is calculated exactly. Cities to
-keep out are always at least 20% of its radius beyond the edge, so 100 is always possible.
+**Encircle**: intersection over union of the player's circle and the smallest possible one.
+90% overlap or more is 100 points, below that it is proportional. Every city that should
+have stayed outside then takes 10% off. The smallest circle is calculated exactly. Cities to
+keep out are at least 20% of its radius beyond the edge, so 100 is always possible.
 
-**Atlas**: the location curve, without country bonus for anything but cities. The distance is
-to the nearest point of a river, or 0 anywhere inside a lake, sea, desert, range or island.
+**Atlas**: the location curve. The distance is to the nearest point of a river, or 0 anywhere
+inside a lake, sea, desert, range or island.
 
-**Constellations**: the average of the location curve for the three cities.
+**Constellations**: intersection over union of the two triangles, with the same 90% rule. Overlap
+alone ignores which corner is which: a triangle turned half around still overlaps by 50%. So
+the score is multiplied by the share of cities that are nearer to their own place than to the
+place of another.
 
-**Rounds** count x1, x1, x1, x2, x3, so a perfect game is 800.
+Typical scores in a simulation, by how far off a player usually is:
+
+| Typical error | 100 km | 200 km | 300 km | 500 km | 800 km |
+| --- | --- | --- | --- | --- | --- |
+| Encircle | 94 | 81 | 70 | 48 | 32 |
+| Constellations | 80 | 59 | 46 | 19 | 8 |
+
+**Rounds** count x1, x1, x1, x2, x3, so a perfect game is 800. Which places come up in which
+round is explained in [difficulty.md](difficulty.md).

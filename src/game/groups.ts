@@ -1,5 +1,5 @@
 /** Groups of neighbouring cities, for the Encircle and Constellations modes. */
-import { pickCities, type City, type Random } from './cities'
+import { draw, isElsewhere, isWesternPool, type City, type Random } from './cities'
 import { bearing, destination, distanceKm, enclosing, smallestCircle, type Circle, type LngLat } from './geo'
 
 /** Closer than this, two cities are the same spot on a globe. */
@@ -32,7 +32,9 @@ function neighbours(anchor: City, cities: City[], count: number, reach: number, 
   return group.length === count ? group : null
 }
 
-const wellKnown = (cities: City[]) => cities.filter((c) => c.isCapital || c.population >= 1e6)
+/** Only cities that people have heard of. The last rounds are in the rest of the world. */
+const wellKnown = (cities: City[]) => cities.filter((c) => c.level <= 2)
+const ROUND_POOLS = [isWesternPool, isWesternPool, isWesternPool, isElsewhere, isElsewhere]
 
 // --- Encircle ---
 
@@ -57,7 +59,7 @@ const AVOID_TO = 2
 export function pickGroups(all: City[], random: Random): CityGroup[] {
   const cities = wellKnown(all)
   return GROUP_ROUNDS.map((rule, round) => retry(() => {
-    const anchor = pickCities(cities, random)[round]
+    const [anchor] = draw(cities.filter(ROUND_POOLS[round]), 1, random)
     const include = neighbours(anchor, cities, rule.include, rule.reach, random)
     if (!include) return null
     const best = smallestCircle(include.map((c) => c.location))
@@ -83,18 +85,13 @@ export interface Placement {
   scale: number
 }
 
-export type Moves = 'move' | 'rotate' | 'resize'
-
 export interface Formation {
   cities: City[]
   /** Each city as seen from the true centre, in the order of `cities`. */
   offsets: { direction: number; km: number }[]
-  /** Which changes are needed: moving; also turning; also resizing. */
-  moves: Moves
   start: Placement
 }
 
-const FORMATION_MOVES: Moves[] = ['move', 'rotate', 'rotate', 'resize', 'resize']
 /** Distance from the centre to the farthest city. */
 const FORMATION_KM = [600, 2200]
 
@@ -105,8 +102,8 @@ export function placed({ offsets }: Pick<Formation, 'offsets'>, { center, rotati
 export function pickFormations(all: City[], random: Random): Formation[] {
   const cities = wellKnown(all)
   const between = (a: number, b: number) => a + random() * (b - a)
-  return FORMATION_MOVES.map((moves, round) => retry(() => {
-    const anchor = pickCities(cities, random)[round]
+  return ROUND_POOLS.map((_, round) => retry(() => {
+    const [anchor] = draw(cities.filter(ROUND_POOLS[round]), 1, random)
     const three = neighbours(anchor, cities, 3, FORMATION_KM[1], random)
     if (!three) return null
     const { center } = enclosing(three.map((c) => c.location))
@@ -118,9 +115,9 @@ export function pickFormations(all: City[], random: Random): Formation[] {
     if (Math.abs(away[1]) > 45) return null
     const start: Placement = {
       center: away,
-      rotation: moves === 'move' ? 0 : between(50, 310),
-      scale: moves !== 'resize' ? 1 : random() < 0.5 ? between(0.5, 0.7) : between(1.4, 1.8),
+      rotation: between(50, 310),
+      scale: random() < 0.5 ? between(0.5, 0.7) : between(1.4, 1.8),
     }
-    return { cities: three, offsets, moves, start }
+    return { cities: three, offsets, start }
   }))
 }

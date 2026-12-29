@@ -71,33 +71,33 @@ export function confidenceScore(areaKm2: number, distanceToEdgeKm: number): numb
 // --- Budget ---------------------------------------------------------------
 
 /** Circle radius to share out over the five rounds. */
-export const RADIUS_BUDGET_KM = 4_000
+export const RADIUS_BUDGET_KM = 1_500
 export const MIN_RADIUS_KM = 25
-/** Points for catching the city; the rest is for how little of the budget it took. */
-const CATCH_POINTS = 60
-/** A miss is worth at most this share of what a tap at that distance would earn. */
-const BUDGET_MISS_FACTOR = 0.5
+/** Outside the circle, points fade with the distance to its edge, without a jump at the edge. */
+const EDGE_DECAY_KM = 500
 
 export function budgetScore(radiusKm: number, distanceToEdgeKm: number): number {
-  if (distanceToEdgeKm > 0) return Math.round(BUDGET_MISS_FACTOR * distanceScore(distanceToEdgeKm))
-  return Math.round(CATCH_POINTS + (MAX_ROUND - CATCH_POINTS) * (1 - Math.min(1, radiusKm / RADIUS_BUDGET_KM)))
+  const size = sizeFactor(Math.PI * radiusKm ** 2)
+  return Math.round(MAX_ROUND * size * Math.exp(-Math.max(0, distanceToEdgeKm) / EDGE_DECAY_KM))
 }
 
-// --- Encircle -------------------------------------------------------------
+// --- Overlap (Encircle and Constellations) --------------------------------
 
-/** Up to this many times the smallest possible radius counts as perfect. */
-const TIGHT_RATIO = 1.1
-/** What remains of the score for each city that should have stayed outside. */
-const INTRUDER_FACTOR = 0.7
+/** Nobody can match a shape exactly by hand, so this much intersection over union is perfect. */
+const FULL_OVERLAP = 0.9
+/** Encircle: share of the points lost for each city that should have stayed outside. */
+export const INTRUDER_PENALTY = 0.1
 
-export function encircleScore(caught: number, wanted: number, intruders: number, radiusKm: number, bestKm: number): number {
-  const size = Math.min(1, (TIGHT_RATIO * bestKm) / radiusKm)
-  return Math.round(MAX_ROUND * (caught / wanted) ** 2 * INTRUDER_FACTOR ** intruders * size)
+export const overlapScore = (iou: number) => MAX_ROUND * Math.min(1, iou / FULL_OVERLAP)
+
+export function encircleScore(iou: number, intruders: number): number {
+  return Math.round(overlapScore(iou) * (1 - INTRUDER_PENALTY * intruders))
 }
 
-// --- Constellations -------------------------------------------------------
-
-/** The average over the three cities. */
-export function formationScore(distancesKm: number[]): number {
-  return Math.round(distancesKm.reduce((sum, km) => sum + distanceScore(km), 0) / distancesKm.length)
+/**
+ * `matched` is how many of the cities are nearer to their own place than to that of another.
+ * Without it, a triangle in the right spot would score well even when turned the wrong way.
+ */
+export function formationScore(iou: number, matched: number, cities: number): number {
+  return Math.round((overlapScore(iou) * matched) / cities)
 }

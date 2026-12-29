@@ -1,4 +1,4 @@
-import { draw, type City, type Random } from './cities'
+import type { Random } from './cities'
 import { insideRings, nearestOnLine, type LngLat } from './geo'
 
 export type FeatureKind = 'river' | 'lake' | 'mountain' | 'range' | 'desert' | 'island' | 'sea' | 'landform'
@@ -6,7 +6,7 @@ export type FeatureKind = 'river' | 'lake' | 'mountain' | 'range' | 'desert' | '
 export interface Feature {
   id: string
   kind: FeatureKind
-  /** 1 (famous) to 3 (hard). */
+  /** How well known it is: 1 (most people), 2 (many) or 3 (few). */
   level: number
   name: string
   /** Region shown instead of a country, such as "East Africa". */
@@ -21,7 +21,14 @@ export const KIND_LABELS: Record<FeatureKind, string> = {
   desert: 'desert', island: 'island', sea: 'sea or bay', landform: 'landform',
 }
 
-export async function loadFeatures(): Promise<Feature[]> {
+let loading: Promise<Feature[]> | null = null
+/** Downloads the features once; later calls get the same ones. */
+export const loadFeatures = () => (loading ??= download().catch((e) => {
+  loading = null
+  throw e
+}))
+
+async function download(): Promise<Feature[]> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/atlas.json`)
   if (!res.ok) throw new Error(`Could not load the Atlas features (HTTP ${res.status})`)
   return res.json()
@@ -35,20 +42,14 @@ export function nearestOnFeature(feature: Feature, point: LngLat): { point: LngL
     .reduce((a, b) => (b.km < a.km ? b : a))
 }
 
-/** How hard each round is. */
-export const ROUND_LEVELS = [1, 1, 2, 2, 3]
-const CITY_LEVELS: ((c: City) => boolean)[] = [
-  (c) => c.population >= 4e6,
-  (c) => c.population >= 1.5e6 && c.population < 4e6,
-  (c) => c.population < 1.5e6,
-]
+/** How hard each round is: the harder, the more it counts. */
+export const ROUND_LEVELS = [1, 1, 1, 2, 3]
 
-/** Five things of five different kinds, one of which may be a city. */
-export function pickAtlas(features: Feature[], cities: City[], random: Random): (Feature | City)[] {
-  const kinds: (FeatureKind | 'city')[] = [...(Object.keys(KIND_LABELS) as FeatureKind[]), 'city']
+/** Five natural features of five different kinds. */
+export function pickAtlas(features: Feature[], random: Random): Feature[] {
+  const kinds = Object.keys(KIND_LABELS) as FeatureKind[]
   return ROUND_LEVELS.map((level) => {
     const [kind] = kinds.splice(Math.floor(random() * kinds.length), 1)
-    if (kind === 'city') return draw(cities.filter(CITY_LEVELS[level - 1]), 1, random)[0]
     const pool = features.filter((f) => f.kind === kind && f.level === level)
     return pool[Math.floor(random() * pool.length)]
   })

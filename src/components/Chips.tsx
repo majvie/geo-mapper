@@ -1,7 +1,5 @@
 import type { City } from '../game/cities'
-
-/** Country code to flag. Windows has no flags and shows the letters, which is fine too. */
-const flag = (code: string) => String.fromCodePoint(...[...code].map((ch) => 0x1f1a5 + ch.charCodeAt(0)))
+import { Flag } from './Flag'
 
 interface Props {
   title: string
@@ -15,7 +13,7 @@ export function Chips({ title, kind, items }: Props) {
       <li className="chips-title">{title}</li>
       {items.map(({ city, note, state }) => (
         <li key={city.id} className={state} title={city.country}>
-          {flag(city.countryCode)} {city.name}{note && <b> {note}</b>}
+          <Flag code={city.countryCode} /> {city.name}{note && <b> {note}</b>}
         </li>
       ))}
     </ul>

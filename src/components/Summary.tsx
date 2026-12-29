@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatKm, scoreEmoji } from '../game/format'
+import { formatKm, formatPercent, scoreEmoji } from '../game/format'
 import { isDaily } from '../game/atlas'
 import { sentence } from '../game/reveal'
 import { copyText, gameTitle, shareText, whatsAppUrl } from '../game/share'
@@ -16,11 +16,10 @@ function title({ task }: RoundResult): string {
 
 function detail(r: RoundResult): string {
   if (r.task.kind === 'group' && r.guess.kind === 'circle') {
-    const wrong = r.wrong!.length
-    const size = `${formatKm(r.guess.circle.radiusKm)}, best ${formatKm(r.task.group.best.radiusKm)}`
-    return wrong ? `${wrong} on the wrong side · ${size}` : size
+    const inside = r.task.group.exclude.filter((c) => r.wrong!.includes(c.id)).length
+    return `${formatPercent(r.overlap!)} overlap${inside ? ` · ${inside} should be outside` : ''}`
   }
-  if (r.task.kind === 'formation') return `${formatKm(r.distanceKm)} off on average`
+  if (r.task.kind === 'formation') return `${formatPercent(r.overlap!)} overlap · ${formatKm(r.distanceKm)} off on average`
   if (r.task.kind === 'feature' && r.hit) return 'You hit it'
   if (r.guess.kind === 'circle') return `${r.hit ? 'Inside' : `${formatKm(r.distanceKm)} outside`} your ${formatKm(r.guess.circle.radiusKm)} circle`
   if (r.hit) return 'Inside your area'
@@ -57,6 +56,10 @@ export function Summary({ game, onPlayAgain }: Props) {
             </li>
           ))}
         </ol>
+        <figure className="preview">
+          <figcaption>Your message</figcaption>
+          <pre>{text}</pre>
+        </figure>
         <div className="actions">
           <a className="button whatsapp" href={whatsAppUrl(text)} target="_blank" rel="noreferrer">
             Share on WhatsApp

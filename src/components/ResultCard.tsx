@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { KIND_LABELS } from '../game/atlas'
-import { formatArea, formatCount, formatKm } from '../game/format'
+import { formatArea, formatCount, formatKm, formatPercent } from '../game/format'
+import { distanceKm as cityDistance } from '../game/geo'
 import { sentence } from '../game/reveal'
-import { distanceScore } from '../game/scoring'
+import { INTRUDER_PENALTY } from '../game/scoring'
 import type { RoundResult } from '../game/state'
 
 function heading({ task }: RoundResult): ReactNode {
@@ -28,22 +29,35 @@ function heading({ task }: RoundResult): ReactNode {
   }
 }
 
-function details({ task, guess, hit, distanceKm, gaps, parts, wrong }: RoundResult): ReactNode {
+function details({ task, guess, hit, distanceKm, gaps, parts, wrong, overlap }: RoundResult): ReactNode {
   if (task.kind === 'group' && guess.kind === 'circle') {
     const { include, exclude } = task.group
     const caught = include.filter((c) => !wrong!.includes(c.id)).length
     const kept = exclude.filter((c) => !wrong!.includes(c.id)).length
     return (
       <>
-        <p>{caught} of {include.length} inside{exclude.length > 0 && `, ${kept} of ${exclude.length} kept out`}</p>
-        <p>Your radius: {formatKm(guess.circle.radiusKm)}</p>
+        <p>Overlap with your {formatKm(guess.circle.radiusKm)} circle:<b> {formatPercent(overlap!)}</b></p>
+        <p>{caught} of {include.length} cities inside</p>
+        {kept < exclude.length && (
+          <p className="penalty">
+            {exclude.length - kept} should be outside: −{formatPercent(INTRUDER_PENALTY * (exclude.length - kept))}
+          </p>
+        )}
       </>
     )
   }
   if (task.kind === 'formation') {
-    return task.formation.cities.map((c, i) => (
-      <p key={c.id}>{c.name}: {formatKm(gaps[i].km)} away<b> {distanceScore(gaps[i].km)}</b></p>
-    ))
+    const { cities } = task.formation
+    const swapped = cities.filter((_, i) => cities.some((c) => cityDistance(gaps[i].from, c.location) < gaps[i].km))
+    return (
+      <>
+        <p>Overlap:<b> {formatPercent(overlap!)}</b></p>
+        <p>{cities.map((c, i) => `${c.name} ${formatKm(gaps[i].km)}`).join(' · ')}</p>
+        {swapped.length > 0 && (
+          <p className="penalty">Closer to another city’s place: {swapped.map((c) => c.name).join(', ')}</p>
+        )}
+      </>
+    )
   }
   if (task.kind === 'feature') return <p>{hit ? 'You hit it' : `${formatKm(distanceKm)} away`}</p>
   if (guess.kind === 'region' || guess.kind === 'circle') {

@@ -1,7 +1,7 @@
 import { nearestOnFeature, pickAtlas, type Feature } from './atlas'
 import { pickCities, seededRandom, type City } from './cities'
 import {
-  destination, bearing, distanceKm, nearestOnOutline, regionContains, type Circle, type LngLat, type Region,
+  bearing, circleRing, destination, distanceKm, nearestOnOutline, overlap, regionContains, type Circle, type LngLat, type Region,
 } from './geo'
 import { pickFormations, pickGroups, placed, type CityGroup, type Formation, type Placement } from './groups'
 import {
@@ -43,6 +43,8 @@ export interface RoundResult {
   bonus?: { match: PlaceMatch; points: number }
   /** The two halves of a population round, each 0-100; `score` is their average. */
   parts?: { location: number; population: number }
+  /** Encircle and Constellations: intersection over union with the right answer, 0-1. */
+  overlap?: number
   /** Encircle: ids of the cities on the wrong side of the circle. */
   wrong?: string[]
 }
@@ -63,7 +65,7 @@ function makeTasks(mode: Mode, cities: City[], features: Feature[], seed: string
     return pickFormations(cities, random).map((formation) => ({ kind: 'formation', formation }))
   }
   if (mode === 'atlas') {
-    return pickAtlas(features, cities, random).map((x) => ('kind' in x ? { kind: 'feature', feature: x } : cityTask(x)))
+    return pickAtlas(features, random).map((feature) => ({ kind: 'feature', feature }))
   }
   return pickCities(cities, random).map(cityTask)
 }
@@ -103,9 +105,12 @@ function evaluate(task: Task, guess: Guess, match: Matcher): Omit<RoundResult, '
       const to = task.formation.cities[i].location
       return { from, to, km: distanceKm(from, to) }
     })
-    const all = gaps.map((g) => g.km)
+    const truth = gaps.map((g) => g.to)
+    const iou = overlap(gaps.map((g) => g.from), truth)
+    const matched = gaps.filter((g) => truth.every((t) => distanceKm(g.from, t) >= g.km)).length
     return {
-      task, guess, gaps, hit: false, score: formationScore(all), distanceKm: all.reduce((a, b) => a + b) / all.length,
+      task, guess, gaps, hit: false, overlap: iou, score: formationScore(iou, matched, gaps.length),
+      distanceKm: gaps.reduce((sum, g) => sum + g.km, 0) / gaps.length,
     }
   }
   if (task.kind === 'group' && guess.kind === 'circle') {
@@ -114,10 +119,11 @@ function evaluate(task: Task, guess: Guess, match: Matcher): Omit<RoundResult, '
     const inside = (c: City) => distanceKm(center, c.location) <= radiusKm
     const missed = include.filter((c) => !inside(c))
     const intruders = exclude.filter(inside)
+    const iou = overlap(circleRing(guess.circle), circleRing(best))
     return {
-      task, guess, gaps: [], distanceKm: 0, hit: !missed.length && !intruders.length,
+      task, guess, gaps: [], distanceKm: 0, overlap: iou, hit: !missed.length && !intruders.length,
       wrong: [...missed, ...intruders].map((c) => c.id),
-      score: encircleScore(include.length - missed.length, include.length, intruders.length, radiusKm, best.radiusKm),
+      score: encircleScore(iou, intruders.length),
     }
   }
   if (task.kind === 'feature' && guess.kind === 'point') {

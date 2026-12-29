@@ -48,15 +48,14 @@ export function formationEditor(f: Formation, placement: Placement): Editor {
   }
 }
 
-/** Dragging the centre moves the formation. Dragging a city turns it and, if allowed, resizes it. */
+/** Dragging the centre moves the formation. Dragging a city turns and resizes it. */
 export function dragFormation(f: Formation, p: Placement, id: string, to: LngLat): Placement {
   if (id === 'center') return { ...p, center: to }
-  if (f.moves === 'move') return p
   const { direction, km } = f.offsets[Number(id)]
   return {
     ...p,
     rotation: bearing(p.center, to) - direction,
-    scale: f.moves === 'resize' ? clamp(distanceKm(p.center, to) / km, 0.25, 3) : p.scale,
+    scale: clamp(distanceKm(p.center, to) / km, 0.25, 3),
   }
 }
 

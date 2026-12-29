@@ -249,3 +249,42 @@ export function smallestCircle(points: LngLat[]): Circle {
   }
   return best
 }
+
+/** Area of a convex outline on a sphere of radius 1; positive if it runs counter-clockwise. */
+function sphericalArea(ring: Vec3[]): number {
+  let sum = 0
+  for (let i = 1; i < ring.length - 1; i++) {
+    const [a, b, c] = [ring[0], ring[i], ring[i + 1]]
+    sum += 2 * Math.atan2(dot(a, cross(b, c)), 1 + dot(a, b) + dot(b, c) + dot(c, a))
+  }
+  return sum
+}
+
+/**
+ * Intersection over union of two convex outlines: 1 if they are the same, 0 if they do
+ * not touch. Works on the sphere itself, by cutting one outline along each edge of the other.
+ */
+export function overlap(a: LngLat[], b: LngLat[]): number {
+  const counterClockwise = (ring: LngLat[]) => {
+    const vs = ring.map(toVec)
+    return sphericalArea(vs) < 0 ? vs.reverse() : vs
+  }
+  const [first, second] = [counterClockwise(a), counterClockwise(b)]
+  let common = first
+  second.forEach((from, i) => {
+    const inward = cross(from, second[(i + 1) % second.length])
+    const cut: Vec3[] = []
+    common.forEach((p, j) => {
+      const q = common[(j + 1) % common.length]
+      const [dp, dq] = [dot(inward, p), dot(inward, q)]
+      if (dp >= 0) cut.push(p)
+      if (dp >= 0 !== dq >= 0) {
+        const t = dp / (dp - dq)
+        cut.push(normalize([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]), p[2] + t * (q[2] - p[2])]))
+      }
+    })
+    common = cut
+  })
+  const shared = common.length < 3 ? 0 : sphericalArea(common)
+  return clamp(shared / (sphericalArea(first) + sphericalArea(second) - shared), 0, 1)
+}

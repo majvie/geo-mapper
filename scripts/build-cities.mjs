@@ -46,6 +46,13 @@ const EXCLUDED = new Set([
 const EXCLUDED_NAMES = new Set(['Hanjishart', 'Rasapūdipalem', 'Malingao', 'Budta'])
 
 // GeoNames flags no capital for these two. Ramallah is the administrative seat.
+// How well known each city is; see docs/difficulty.md.
+const FAME = new Map(
+  (await readFile(new URL('fame.csv', import.meta.url), 'utf8')).trim().split('\n').slice(1).map((line) => {
+    const [, id, fame, level] = line.match(/^(\d+),.*,(\d+),(\d)(?:,[^,]*)?$/)
+    return [Number(id), { fame: Number(fame), level: Number(level) }]
+  }),
+)
 const EXTRA_CAPITALS = new Set([281184 /* Jerusalem */, 282239 /* Ramallah */])
 
 // Populations in GeoNames are often old and undated. scripts/populations.csv has newer
@@ -97,6 +104,8 @@ const all = rows(strFromU8(unzipSync(zip)['cities15000.txt']))
     region: regions.get(`${r[8]}.${r[10]}`),
     population: POPULATIONS.get(Number(r[0]))?.population ?? Number(r[14]),
     year: POPULATIONS.get(Number(r[0]))?.year ?? '',
+    // A city that is new to the list counts as little known until it is graded.
+    ...(FAME.get(Number(r[0])) ?? { fame: 1, level: 3 }),
     capital: (r[7] === 'PPLC' && !TERRITORIES.has(r[8])) || EXTRA_CAPITALS.has(Number(r[0])),
   }))
   // PPLX = section of a populated place; PPLH/PPLQ/PPLW = historical or abandoned
@@ -121,12 +130,12 @@ const displayName = (c) => (seen.get(label(c)).length > 1 && c.region ? `${c.nam
 
 const csv = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v))
 // country_shape is the country's id in the world-atlas border file (its ISO number).
-const header = ['id', 'name', 'country', 'country_code', 'continent', 'lat', 'lng', 'population', 'is_capital', 'country_shape', 'population_year']
+const header = ['id', 'name', 'country', 'country_code', 'continent', 'lat', 'lng', 'population', 'is_capital', 'country_shape', 'population_year', 'level', 'fame']
 const body = [...selected]
   .sort((a, b) => b.population - a.population || a.id - b.id)
   .map((c) => {
     const country = countries.get(c.code)
-    return [c.id, displayName(c), country.name, c.code, country.continent, c.lat, c.lng, c.population, c.capital ? 1 : 0, country.shape, c.year]
+    return [c.id, displayName(c), country.name, c.code, country.continent, c.lat, c.lng, c.population, c.capital ? 1 : 0, country.shape, c.year, c.level, c.fame]
   })
 
 await mkdir(new URL('.', OUT), { recursive: true })
