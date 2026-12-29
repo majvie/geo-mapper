@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl'
-import { mesh } from 'topojson-client'
-import type { Topology, GeometryCollection } from 'topojson-specification'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import bordersUrl from 'world-atlas/countries-50m.json?url'
 import { enclosing, greatCircle, regionFromStroke, unwrap, type LngLat, type Region } from '../game/geo'
 import type { Mode, RoundResult } from '../game/state'
 
@@ -26,7 +23,6 @@ const STYLE: StyleSpecification = {
       ],
       tileSize: 256,
       maxzoom: 8,
-      attribution: 'NASA EOSDIS GIBS',
     },
     sentinel: {
       type: 'raster',
@@ -34,10 +30,8 @@ const STYLE: StyleSpecification = {
       tileSize: 256,
       minzoom: 4,
       maxzoom: 13,
-      attribution:
-        '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX (contains modified Copernicus Sentinel data 2016 &amp; 2017)',
     },
-    borders: { type: 'geojson', data: EMPTY, attribution: 'Cities: <a href="https://www.geonames.org">GeoNames</a>' },
+    borders: { type: 'geojson', data: EMPTY },
     region: { type: 'geojson', data: EMPTY },
     line: { type: 'geojson', data: EMPTY },
   },
@@ -127,6 +121,9 @@ interface Props {
   onPoint: (point: LngLat) => void
   onRegion: (region: Region | null) => void
   onHint: (message: string) => void
+  /** The player zoomed the globe. */
+  onZoom: () => void
+  borders: LngLat[][]
 }
 
 export function Globe(props: Props) {
@@ -136,7 +133,7 @@ export function Globe(props: Props) {
   const latest = useRef(props)
   useEffect(() => { latest.current = props })
 
-  const { mode, roundKey, guessing, drawTool, region, draft, result } = props
+  const { mode, roundKey, guessing, drawTool, region, draft, result, borders } = props
 
   useEffect(() => {
     const el = container.current!
@@ -144,7 +141,7 @@ export function Globe(props: Props) {
       container: el, style: STYLE, center: [-30, 20],
       zoom: wholeGlobeZoomAt(el.clientWidth, el.clientHeight, 20),
       minZoom: -2, maxZoom: 13, maxPitch: 0, dragRotate: false, pitchWithRotate: false,
-      attributionControl: { compact: true },
+      attributionControl: false, // credits are on the results screen
     })
     m.touchZoomRotate.disableRotation()
     m.keyboard.disableRotation()
@@ -243,25 +240,14 @@ export function Globe(props: Props) {
     window.addEventListener('pointercancel', up)
     canvas.addEventListener('contextmenu', noMenu)
 
-    let removed = false
-    m.on('load', () => {
-      setMap(m)
-      fetch(bordersUrl)
-        .then((r) => r.json())
-        .then((topology: Topology) => {
-          if (removed) return
-          const countries = topology.objects.countries as GeometryCollection
-          const lines = mesh(topology, countries).coordinates.map((line) => unwrap(line as LngLat[]))
-          setData(m, 'borders', {
-            type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines },
-          })
-        })
-        .catch(() => {}) // borders are decoration; the game works without them
+    m.on('load', () => setMap(m))
+    m.on('wheel', () => latest.current.onZoom()) // wheel zooms carry no originalEvent below
+    m.on('zoomstart', (e) => {
+      if (e.originalEvent) latest.current.onZoom() // not for our own camera moves
     })
     if (import.meta.env.DEV) Object.assign(window, { __map: m })
 
     return () => {
-      removed = true
       window.clearTimeout(timer)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
@@ -286,6 +272,13 @@ export function Globe(props: Props) {
     const marker = new maplibregl.Marker({ element: pin('pin-guess') }).setLngLat(draft).addTo(map)
     return () => { marker.remove() }
   }, [map, draft])
+
+  useEffect(() => {
+    if (!map) return
+    setData(map, 'borders', {
+      type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: borders },
+    })
+  }, [map, borders])
 
   // Zoom back out for each new round.
   useEffect(() => {

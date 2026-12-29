@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { isWesternPool, parseCities, parseCsv, pickCities, seededRandom } from './cities'
 import { distanceKm, greatCircle, nearestOnOutline, regionContains, regionFromStroke, type LngLat } from './geo'
-import { classicScore, confidenceScore, insideScore, populationScore } from './scoring'
+import { readCountries } from './countries'
+import { confidenceScore, distanceScore, locationScore, insideScore, populationScore } from './scoring'
 import { populationAt, populationRange } from './population'
 import { shareText, whatsAppUrl } from './share'
 import { advance, newGame, submitGuess, totalScore, type Guess, type Mode } from './state'
 
 const cities = parseCities(readFileSync('public/data/cities.csv', 'utf8'))
+const countries = readCountries(JSON.parse(readFileSync('node_modules/world-atlas/countries-50m.json', 'utf8')), cities)
 const PARIS: LngLat = [2.3522, 48.8566]
 const LONDON: LngLat = [-0.1276, 51.5072]
 
@@ -109,8 +111,19 @@ describe('geometry', () => {
 })
 
 describe('scoring', () => {
-  it('classic falls from 100 with distance', () => {
-    expect([0, 1000, 5000, 20000].map(classicScore)).toEqual([100, 81, 34, 1])
+  it('location: bullseye, then a steady fall', () => {
+    expect([0, 25, 500, 1000, 2000, 5000].map(distanceScore)).toEqual([100, 100, 79, 61, 37, 8])
+  })
+  it('location: the right country or continent helps, but never lowers a score or passes the cap', () => {
+    expect(locationScore(15000, 'country')).toBe(25)
+    expect(locationScore(15000, 'continent')).toBe(10)
+    expect(locationScore(300, 'country')).toBe(87)
+    for (let d = 0; d < 15000; d += 50) {
+      expect(locationScore(d, 'country')).toBeGreaterThanOrEqual(locationScore(d, 'continent'))
+      expect(locationScore(d, 'continent')).toBeGreaterThanOrEqual(distanceScore(d))
+      expect(locationScore(d, 'country')).toBeGreaterThanOrEqual(locationScore(d + 50, 'country'))
+      if (distanceScore(d) < 80) expect(locationScore(d, 'country')).toBeLessThanOrEqual(80)
+    }
   })
   it('confidence rewards small areas, always prefers a hit, and never drops straight to 0', () => {
     const area = (r: number) => Math.PI * r * r
@@ -120,15 +133,16 @@ describe('scoring', () => {
     expect(confidenceScore(area(300), 1000)).toBeGreaterThan(confidenceScore(area(300), 3000))
   })
   it('makes very large areas nearly worthless', () => {
-    expect(insideScore(357_000)).toBeGreaterThan(65) // Germany
-    expect(insideScore(5e6)).toBeLessThan(30)
+    expect(insideScore(357_000)).toBeGreaterThan(75) // Germany
+    expect(insideScore(5e6)).toBeLessThan(35)
     expect(insideScore(30e6)).toBeLessThan(6) // Africa
   })
   it('scores population by ratio, equally for too high and too low', () => {
     expect(populationScore(1e6, 1e6)).toBe(100)
+    expect(populationScore(1.09e6, 1e6)).toBe(100)
     expect(populationScore(2e6, 1e6)).toBe(61)
     expect(populationScore(5e5, 1e6)).toBe(61)
-    expect(populationScore(1e7, 1e6)).toBe(19)
+    expect(populationScore(1e7, 1e6)).toBe(7)
   })
   it('makes honest confidence the best strategy', () => {
     // For a player whose guesses are off by a typical `sigma`, find the best circle radius.
@@ -143,6 +157,27 @@ describe('scoring', () => {
       expect(best(sigma) / sigma).toBeGreaterThanOrEqual(1)
       expect(best(sigma) / sigma).toBeLessThanOrEqual(3)
     }
+  })
+})
+
+describe('country lookup', () => {
+  const find = (name: string) => cities.find((c) => c.name === name)!
+  it('recognises country, continent and neither', () => {
+    expect(countries.match([5.4, 43.4], find('Paris'))).toBe('country')
+    expect(countries.match([13.4, 52.5], find('Paris'))).toBe('continent')
+    expect(countries.match([116.4, 39.9], find('Paris'))).toBeNull()
+    expect(countries.match([-40, 30], find('Paris'))).toBeNull() // ocean
+    expect(countries.match([-175, 66.5], find('Moscow'))).toBe('country') // past the date line
+    expect(countries.match([20.9, 42.4], find('Pristina'))).toBe('country')
+  })
+  it('knows the shape of almost every country', () => {
+    // Coastal pins can fall just outside the simplified outlines, so nudge around them.
+    const near = (c: (typeof cities)[number]) => [0, 0.1, 0.25].some((d) =>
+      [[d, 0], [-d, 0], [0, d], [0, -d]].some(([x, y]) =>
+        countries.match([c.location[0] + x, c.location[1] + y], c) === 'country'))
+    const missing = cities.filter((c) => c.isCapital && !near(c)).map((c) => c.country)
+    // Too small to be drawn, so they have no bonus. A tap that close scores high anyway.
+    expect(missing.sort()).toEqual(['Kiribati', 'Monaco', 'Nauru', 'Tuvalu', 'Vatican'])
   })
 })
 
@@ -165,19 +200,19 @@ describe('population slider', () => {
 describe('a full game', () => {
   const play = (mode: Mode, guess: (c: (typeof cities)[number]) => Guess) => {
     let game = newGame(mode, cities, 'x')
-    for (const c of game.cities) game = advance(submitGuess(game, guess(c)))
+    for (const c of game.cities) game = advance(submitGuess(game, guess(c), countries.match))
     return game
   }
-  it('scores 500 for perfect answers', () => {
+  it('scores 800 for perfect answers', () => {
     const classic = play('classic', (c) => ({ kind: 'point', point: c.location }))
     expect(classic.phase).toBe('finished')
-    expect(totalScore(classic)).toBe(500)
-    expect(totalScore(play('population', (c) => ({ kind: 'population', point: c.location, population: c.population })))).toBe(500)
+    expect(totalScore(classic)).toBe(800)
+    expect(totalScore(play('population', (c) => ({ kind: 'population', point: c.location, population: c.population })))).toBe(800)
   })
   it('shares scores without spoilers, and only links to a public address', () => {
     const game = play('classic', (c) => ({ kind: 'point', point: c.location }))
     const local = shareText(game, 'http://192.168.1.5:5173/')
-    expect(local).toContain('Total: 500/500')
+    expect(local).toContain('Total: 800/800')
     expect(local).not.toContain('http')
     for (const c of game.cities) expect(local).not.toContain(c.name)
     expect(shareText(game, 'https://me.github.io/geo/?x=1')).toContain('https://me.github.io/geo/?mode=classic&seed=x')

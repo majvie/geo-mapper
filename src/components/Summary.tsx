@@ -31,7 +31,10 @@ export function Summary({ game, onPlayAgain }: Props) {
                 {r.city.name}, {r.city.country}
                 <small>{detail(r)}</small>
               </span>
-              <span>{r.score}</span>
+              <span>
+                {r.score * r.multiplier}
+                {r.multiplier > 1 && <small>{r.score} × {r.multiplier}</small>}
+              </span>
             </li>
           ))}
         </ol>
@@ -44,6 +47,11 @@ export function Summary({ game, onPlayAgain }: Props) {
           </button>
           <button className="primary" onClick={onPlayAgain}>Play again</button>
         </div>
+        <p className="credits">
+          Imagery: NASA GIBS and <a href="https://s2maps.eu" target="_blank" rel="noreferrer">Sentinel-2 cloudless</a> by
+          EOX (modified Copernicus data 2016 &amp; 2017). Cities:{' '}
+          <a href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0.
+        </p>
       </section>
     </div>
   )

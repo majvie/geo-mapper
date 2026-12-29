@@ -9,6 +9,8 @@ export interface City {
   location: LngLat
   population: number
   isCapital: boolean
+  /** Id of the country in the border map. */
+  countryShape: string
 }
 
 /** Minimal CSV reader that understands quoted fields. */
@@ -40,6 +42,7 @@ export function parseCities(csv: string): City[] {
     location: [Number(r.lng), Number(r.lat)],
     population: Number(r.population),
     isCapital: r.is_capital === '1',
+    countryShape: r.country_shape,
   }))
 }
 

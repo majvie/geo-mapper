@@ -1,32 +1,59 @@
-/** All scoring lives here. Every round is worth 0-100 points. */
+/**
+ * All scoring lives here. Every answer is worth 0-100 points; later rounds count
+ * more. The reasoning behind the numbers is in docs/scoring.md.
+ */
 export const MAX_ROUND = 100
+export const ROUND_MULTIPLIERS = [1, 1, 1, 2, 3] as const
 
-/** Classic: exponential decay, the same shape MapTap uses. 1000 km off is about 81. */
-const CLASSIC_DECAY_KM = 16_250 / 3.5
+/** Cities are not dots: anything this close is a bullseye. */
+const BULLSEYE_KM = 25
 
-export function classicScore(distanceKm: number): number {
-  return Math.round(MAX_ROUND * Math.exp(-distanceKm / CLASSIC_DECAY_KM))
+// --- Location -------------------------------------------------------------
+
+const DISTANCE_DECAY_KM = 2_000
+/** Being in the right country or continent lifts a score, but never above the cap. */
+const PLACE_FLOOR = { country: 25, continent: 10 } as const
+const PLACE_CAP = 80
+
+export type PlaceMatch = keyof typeof PLACE_FLOOR
+
+export function distanceScore(distanceKm: number): number {
+  return Math.round(MAX_ROUND * Math.exp(-Math.max(0, distanceKm - BULLSEYE_KM) / DISTANCE_DECAY_KM))
 }
 
-/**
- * Population: only the ratio between guess and truth matters. Twice or half the
- * real number is about 61, ten times too high or low about 19.
- */
-const POPULATION_DECAY = 0.5
+export function locationScore(distanceKm: number, match: PlaceMatch | null): number {
+  const base = distanceScore(distanceKm)
+  if (!match) return base
+  const floor = PLACE_FLOOR[match]
+  const lifted = floor + (base * (MAX_ROUND - floor)) / MAX_ROUND
+  return Math.max(base, Math.round(Math.min(lifted, PLACE_CAP)))
+}
+
+// --- Population -----------------------------------------------------------
+
+/** Within 10% counts as exact. Beyond that only the ratio matters. */
+const EXACT_RATIO = 1.1
+const POPULATION_DECAY = 0.6
+const POPULATION_CURVE = 1.3
 
 export function populationScore(guess: number, actual: number): number {
-  return Math.round(MAX_ROUND * Math.exp(-POPULATION_DECAY * Math.abs(Math.log2(guess / actual))))
+  const doublings = Math.max(0, Math.abs(Math.log2(guess / actual)) - Math.log2(EXACT_RATIO))
+  return Math.round(MAX_ROUND * Math.exp(-POPULATION_DECAY * doublings ** POPULATION_CURVE))
 }
 
-/** Confidence: how fast points fall as the region grows (by the radius of an equally large circle). */
-const SIZE_DECAY_KM = 1_000
-/** Missing the region immediately costs this share, so catching the city always pays. */
-const MISS_FACTOR = 0.5
+// --- Confidence -----------------------------------------------------------
+
+/** Region size is measured as the radius of an equally large circle. */
+const SIZE_DECAY_KM = 1_100
+/** Above 1: gentle for small regions, increasingly steep for large ones. */
+const SIZE_CURVE = 1.2
+const MISS_FACTOR = 0.8
 /** Distance from the region's edge at which the remaining points have halved. */
-const MISS_HALF_KM = 500
+const MISS_HALF_KM = 250
 
 function sizeFactor(areaKm2: number): number {
-  return Math.exp(-Math.sqrt(areaKm2 / Math.PI) / SIZE_DECAY_KM)
+  const radius = Math.max(0, Math.sqrt(areaKm2 / Math.PI) - BULLSEYE_KM)
+  return Math.exp(-((radius / SIZE_DECAY_KM) ** SIZE_CURVE))
 }
 
 /** Points if the city is inside a region of this area. */

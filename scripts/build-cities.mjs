@@ -70,7 +70,7 @@ const [zip, countryFile, regionFile] = await Promise.all(
 const countries = new Map(
   rows(countryFile.toString()).map((c) => [
     c[0],
-    { name: RENAMED_COUNTRIES[c[4]] ?? c[4], continent: c[8] },
+    { name: RENAMED_COUNTRIES[c[4]] ?? c[4], continent: c[8], shape: c[0] === 'XK' ? 'Kosovo' : c[2] },
   ]),
 )
 const regions = new Map(rows(regionFile.toString()).map((r) => [r[0], r[1]]))
@@ -108,12 +108,13 @@ const seen = Map.groupBy(selected, label)
 const displayName = (c) => (seen.get(label(c)).length > 1 && c.region ? `${c.name} (${c.region})` : c.name)
 
 const csv = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v))
-const header = ['id', 'name', 'country', 'country_code', 'continent', 'lat', 'lng', 'population', 'is_capital']
+// country_shape is the country's id in the world-atlas border file (its ISO number).
+const header = ['id', 'name', 'country', 'country_code', 'continent', 'lat', 'lng', 'population', 'is_capital', 'country_shape']
 const body = [...selected]
   .sort((a, b) => b.population - a.population || a.id - b.id)
   .map((c) => {
     const country = countries.get(c.code)
-    return [c.id, displayName(c), country.name, c.code, country.continent, c.lat, c.lng, c.population, c.capital ? 1 : 0]
+    return [c.id, displayName(c), country.name, c.code, country.continent, c.lat, c.lng, c.population, c.capital ? 1 : 0, country.shape]
   })
 
 await mkdir(new URL('.', OUT), { recursive: true })
