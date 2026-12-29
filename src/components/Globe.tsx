@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { enclosing, greatCircle, regionFromStroke, unwrap, type LngLat, type Region } from '../game/geo'
-import type { Mode, RoundResult } from '../game/state'
+import { enclosing, framing, regionFromStroke, unwrap, type LngLat, type Region } from '../game/geo'
+import type { Editor, Handle } from '../game/editor'
+import type { Pin, Reveal } from '../game/reveal'
 
 // MapLibre cannot find its worker file on its own once Vite has bundled it.
 maplibregl.setWorkerUrl(workerUrl)
@@ -32,6 +33,7 @@ const STYLE: StyleSpecification = {
       maxzoom: 13,
     },
     borders: { type: 'geojson', data: EMPTY },
+    answer: { type: 'geojson', data: EMPTY },
     region: { type: 'geojson', data: EMPTY },
     line: { type: 'geojson', data: EMPTY },
   },
@@ -46,6 +48,14 @@ const STYLE: StyleSpecification = {
       paint: {
         'line-color': '#ffffff', 'line-width': 1, 'line-opacity': 0, 'line-opacity-transition': { duration: 500 },
       },
+    },
+    {
+      id: 'answer-fill', type: 'fill', source: 'answer', filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': '#3ddc84', 'fill-opacity': 0.3 },
+    },
+    {
+      id: 'answer-line', type: 'line', source: 'answer', layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': '#3ddc84', 'line-width': 3 },
     },
     { id: 'region-fill', type: 'fill', source: 'region', paint: { 'fill-color': '#22e0ff', 'fill-opacity': 0.25 } },
     {
@@ -96,9 +106,18 @@ function setData(map: maplibregl.Map, source: string, data: GeoJSON.Feature | nu
   ;(map.getSource(source) as GeoJSONSource | undefined)?.setData(data ?? EMPTY)
 }
 
-function pin(className: string, text?: string) {
+/** Shows an area around the middle of the screen. `share` is how much of the screen its radius takes. */
+function viewOf(map: maplibregl.Map, points: LngLat[], share: number) {
+  const { center, radius } = framing(points)
+  const { clientWidth: w, clientHeight: h } = map.getContainer()
+  const globeRadius = (Math.min(w, h) * share) / Math.sin(Math.min(radius, Math.PI / 2))
+  const zoom = Math.max(wholeGlobeZoomAt(w, h, center[1]), Math.min(zoomForRadius(globeRadius, center[1]), 7))
+  return { center, zoom }
+}
+
+function pin(kind: Pin['kind'] | Handle['kind'], text?: string) {
   const el = document.createElement('div')
-  el.className = `pin ${className}`
+  el.className = `pin pin-${kind}`
   if (text) {
     const label = document.createElement('span')
     label.textContent = text
@@ -108,18 +127,22 @@ function pin(className: string, text?: string) {
 }
 
 interface Props {
-  mode: Mode
-  /** Changes whenever a new round starts, which zooms back out. */
+  /** Changes whenever a new round starts, which moves the camera back. */
   roundKey: string
+  /** The player draws areas freehand. */
+  canDraw: boolean
   guessing: boolean
   /** Draw on any drag, instead of only after press-and-hold. */
   drawTool: boolean
   region: Region | null
   /** A pin that is placed but not confirmed yet. */
   draft: LngLat | null
-  result: RoundResult | null
+  /** A shape that is adjusted by dragging its handles. */
+  editor: Editor | null
+  reveal: Reveal | null
   onPoint: (point: LngLat) => void
   onRegion: (region: Region | null) => void
+  onHandle: (id: string, to: LngLat) => void
   onHint: (message: string) => void
   /** The player zoomed the globe. */
   onZoom: () => void
@@ -133,7 +156,9 @@ export function Globe(props: Props) {
   const latest = useRef(props)
   useEffect(() => { latest.current = props })
 
-  const { mode, roundKey, guessing, drawTool, region, draft, result, borders } = props
+  const { canDraw, roundKey, guessing, drawTool, region, draft, editor, reveal, borders } = props
+  const handles = useRef(new Map<string, maplibregl.Marker>())
+  const handleIds = editor?.handles.map((h) => h.id).join() ?? ''
 
   useEffect(() => {
     const el = container.current!
@@ -156,9 +181,9 @@ export function Globe(props: Props) {
     }
 
     m.on('click', (e) => {
-      const { mode, guessing, onPoint, onHint, region } = latest.current
-      if (!guessing) return
-      if (mode === 'confidence') {
+      const { canDraw, guessing, onPoint, onHint, region } = latest.current
+      if (!guessing || (e.originalEvent.target as Element).closest('.pin')) return
+      if (canDraw) {
         if (!region) onHint('Tap “Draw area”, then circle where you think the city is.')
         return
       }
@@ -210,8 +235,8 @@ export function Globe(props: Props) {
       if (e.isPrimary) pointers.clear()
       pointers.add(e.pointerId)
       if (pointers.size > 1) return end(false) // a second finger means pinch
-      const { mode, guessing, drawTool } = latest.current
-      if (mode !== 'confidence' || !guessing || e.button !== 0) return
+      const { canDraw, guessing, drawTool } = latest.current
+      if (!canDraw || !guessing || e.button !== 0) return
       const [x, y] = xy(e)
       start = { id: e.pointerId, x, y }
       if (drawTool || e.shiftKey) begin()
@@ -259,17 +284,39 @@ export function Globe(props: Props) {
 
   useEffect(() => {
     if (!map) return
-    if (drawTool && guessing && mode === 'confidence') map.dragPan.disable()
+    if (drawTool && guessing && canDraw) map.dragPan.disable()
     else map.dragPan.enable()
-  }, [map, drawTool, guessing, mode])
+  }, [map, drawTool, guessing, canDraw])
 
   useEffect(() => {
-    if (map) setData(map, 'region', region && toPolygon(region.ring))
-  }, [map, region])
+    const ring = region?.ring ?? editor?.ring ?? reveal?.ring
+    if (map) setData(map, 'region', ring ? toPolygon(ring) : null)
+  }, [map, region, editor, reveal])
+
+  // Handles stay the same markers while they are dragged; only their position is updated.
+  useEffect(() => {
+    if (!map || !handleIds) return
+    const markers = handles.current
+    for (const { id, kind, at, label } of latest.current.editor!.handles) {
+      const marker = new maplibregl.Marker({ element: pin(kind, label), draggable: true }).setLngLat(at).addTo(map)
+      marker.on('drag', () => {
+        const { lng, lat } = marker.getLngLat()
+        latest.current.onHandle(id, [((lng + 540) % 360) - 180, lat])
+      })
+      markers.set(id, marker)
+    }
+    return () => {
+      markers.forEach((marker) => marker.remove())
+      markers.clear()
+    }
+  }, [map, handleIds, roundKey])
+  useEffect(() => {
+    for (const { id, at } of editor?.handles ?? []) handles.current.get(id)?.setLngLat(at)
+  }, [editor])
 
   useEffect(() => {
     if (!map || !draft) return
-    const marker = new maplibregl.Marker({ element: pin('pin-guess') }).setLngLat(draft).addTo(map)
+    const marker = new maplibregl.Marker({ element: pin('guess') }).setLngLat(draft).addTo(map)
     return () => { marker.remove() }
   }, [map, draft])
 
@@ -280,35 +327,38 @@ export function Globe(props: Props) {
     })
   }, [map, borders])
 
-  // Zoom back out for each new round.
+  // For each new round, zoom back out, or go to the shape that has to be moved.
   useEffect(() => {
-    if (map && guessing) map.easeTo({ zoom: wholeGlobeZoom(map), duration: 900 })
+    if (!map || !guessing) return
+    const shape = latest.current.editor
+    map.easeTo({ ...(shape ? viewOf(map, shape.ring, 0.2) : { zoom: wholeGlobeZoom(map) }), duration: 900 })
   }, [map, roundKey, guessing])
 
-  // Reveal the answer: borders, both pins, the line between them, and a camera that fits it all.
+  // Reveal the answer: borders, pins, the lines between them, and a camera that fits it all.
   useEffect(() => {
-    if (!map || !result) return
-    const { city, guess, from, hit } = result
-    const markers = [new maplibregl.Marker({ element: pin('pin-city', city.name) }).setLngLat(city.location).addTo(map)]
-    if (guess.kind !== 'region') {
-      markers.push(new maplibregl.Marker({ element: pin('pin-guess') }).setLngLat(guess.point).addTo(map))
+    if (!map || !reveal) return
+    const markers = reveal.pins.map(({ at, kind, label }) =>
+      new maplibregl.Marker({ element: pin(kind, label) }).setLngLat(at).addTo(map))
+    setData(map, 'line', { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: reveal.lines } })
+    if (reveal.answer) {
+      const { shape, parts } = reveal.answer
+      setData(map, 'answer', {
+        type: 'Feature', properties: {},
+        geometry: shape === 'area'
+          ? { type: 'MultiPolygon', coordinates: parts.map((ring) => [[...ring, ring[0]]]) }
+          : { type: 'MultiLineString', coordinates: parts.map(unwrap) },
+      })
     }
-    if (!hit) setData(map, 'line', toLine(greatCircle(from, city.location)))
     map.setPaintProperty('borders', 'line-opacity', 0.55)
-
-    const shown = guess.kind === 'region' ? [...guess.region.ring, city.location] : [guess.point, city.location]
-    const { center, radius } = enclosing(shown)
-    const { clientWidth: w, clientHeight: h } = map.getContainer()
-    const globeRadius = (Math.min(w, h) * 0.27) / Math.sin(Math.min(radius, Math.PI / 2))
-    const zoom = Math.max(wholeGlobeZoomAt(w, h, center[1]), Math.min(zoomForRadius(globeRadius, center[1]), 7))
-    map.flyTo({ center, zoom, duration: 1600 })
+    map.flyTo({ ...viewOf(map, reveal.fit, 0.27), duration: 1600 })
 
     return () => {
-      markers.forEach((mk) => mk.remove())
+      markers.forEach((marker) => marker.remove())
       setData(map, 'line', null)
+      setData(map, 'answer', null)
       map.setPaintProperty('borders', 'line-opacity', 0)
     }
-  }, [map, result])
+  }, [map, reveal])
 
-  return <div ref={container} className={`globe ${guessing && (mode !== 'confidence' || drawTool) ? 'is-aiming' : ''}`} />
+  return <div ref={container} className={`globe ${guessing && (!canDraw || drawTool) ? 'is-aiming' : ''}`} />
 }

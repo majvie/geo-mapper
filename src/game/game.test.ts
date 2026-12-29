@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import type { Feature } from './atlas'
 import { isWesternPool, parseCities, parseCsv, pickCities, seededRandom } from './cities'
 import { distanceKm, greatCircle, nearestOnOutline, regionContains, regionFromStroke, type LngLat } from './geo'
 import { readCountries } from './countries'
@@ -9,6 +10,7 @@ import { shareText, whatsAppUrl } from './share'
 import { advance, newGame, submitGuess, totalScore, type Guess, type Mode } from './state'
 
 const cities = parseCities(readFileSync('public/data/cities.csv', 'utf8'))
+const features: Feature[] = JSON.parse(readFileSync('public/data/atlas.json', 'utf8'))
 const countries = readCountries(JSON.parse(readFileSync('node_modules/world-atlas/countries-50m.json', 'utf8')), cities)
 const PARIS: LngLat = [2.3522, 48.8566]
 const LONDON: LngLat = [-0.1276, 51.5072]
@@ -217,8 +219,8 @@ describe('population slider', () => {
 
 describe('a full game', () => {
   const play = (mode: Mode, guess: (c: (typeof cities)[number]) => Guess) => {
-    let game = newGame(mode, cities, 'x')
-    for (const c of game.cities) game = advance(submitGuess(game, guess(c), countries.match))
+    let game = newGame(mode, cities, features, 'x')
+    for (const t of game.tasks) if (t.kind === 'city') game = advance(submitGuess(game, guess(t.city), countries.match))
     return game
   }
   it('scores 800 for perfect answers', () => {
@@ -232,7 +234,7 @@ describe('a full game', () => {
     const local = shareText(game, 'http://192.168.1.5:5173/')
     expect(local).toContain('Total: 800/800')
     expect(local).not.toContain('http')
-    for (const c of game.cities) expect(local).not.toContain(c.name)
+    for (const t of game.tasks) if (t.kind === 'city') expect(local).not.toContain(t.city.name)
     expect(shareText(game, 'https://me.github.io/geo/?x=1')).toContain('https://me.github.io/geo/?mode=classic&seed=x')
     expect(new URL(whatsAppUrl(local)).searchParams.get('text')).toBe(local)
   })

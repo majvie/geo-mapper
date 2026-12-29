@@ -81,7 +81,7 @@ export function seededRandom(seed: string): Random {
  * Countries are weighted by the square root of their city count; otherwise China,
  * with about 150 cities over a million, would dominate the last two rounds.
  */
-function draw(pool: City[], count: number, random: Random): City[] {
+export function draw(pool: City[], count: number, random: Random): City[] {
   const byCountry = new Map<string, City[]>()
   for (const c of pool) byCountry.set(c.countryCode, [...(byCountry.get(c.countryCode) ?? []), c])
   const picked: City[] = []

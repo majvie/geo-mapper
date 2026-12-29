@@ -67,3 +67,37 @@ export function confidenceScore(areaKm2: number, distanceToEdgeKm: number): numb
   // Falls quickly at first and then ever more slowly, so a miss is rarely worth nothing.
   return Math.round((MAX_ROUND * sizeFactor(areaKm2) * MISS_FACTOR) / (1 + distanceToEdgeKm / MISS_HALF_KM))
 }
+
+// --- Budget ---------------------------------------------------------------
+
+/** Circle radius to share out over the five rounds. */
+export const RADIUS_BUDGET_KM = 4_000
+export const MIN_RADIUS_KM = 25
+/** Points for catching the city; the rest is for how little of the budget it took. */
+const CATCH_POINTS = 60
+/** A miss is worth at most this share of what a tap at that distance would earn. */
+const BUDGET_MISS_FACTOR = 0.5
+
+export function budgetScore(radiusKm: number, distanceToEdgeKm: number): number {
+  if (distanceToEdgeKm > 0) return Math.round(BUDGET_MISS_FACTOR * distanceScore(distanceToEdgeKm))
+  return Math.round(CATCH_POINTS + (MAX_ROUND - CATCH_POINTS) * (1 - Math.min(1, radiusKm / RADIUS_BUDGET_KM)))
+}
+
+// --- Encircle -------------------------------------------------------------
+
+/** Up to this many times the smallest possible radius counts as perfect. */
+const TIGHT_RATIO = 1.1
+/** What remains of the score for each city that should have stayed outside. */
+const INTRUDER_FACTOR = 0.7
+
+export function encircleScore(caught: number, wanted: number, intruders: number, radiusKm: number, bestKm: number): number {
+  const size = Math.min(1, (TIGHT_RATIO * bestKm) / radiusKm)
+  return Math.round(MAX_ROUND * (caught / wanted) ** 2 * INTRUDER_FACTOR ** intruders * size)
+}
+
+// --- Constellations -------------------------------------------------------
+
+/** The average over the three cities. */
+export function formationScore(distancesKm: number[]): number {
+  return Math.round(distancesKm.reduce((sum, km) => sum + distanceScore(km), 0) / distancesKm.length)
+}

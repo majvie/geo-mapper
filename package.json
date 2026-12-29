@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:cities": "node scripts/build-cities.mjs"
+    "build:cities": "node scripts/build-cities.mjs",
+    "build:atlas": "node scripts/build-atlas.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",

@@ -44,4 +44,24 @@ ever more slowly. In simulations, the best circle for a player who is typically 
 300 or 600 km has a radius of 2, 1.5 and 1.25 times that distance. Always drawing tiny
 circles does clearly worse.
 
+**Budget**: 4,000 km of circle radius for five cities, all shown in advance. Catching the city
+earns 60 points, plus up to 40 for the share of the whole budget that was not spent on it:
+
+| Radius | 25 km | 400 km | 800 km (an even share) | 2,000 km | 4,000 km |
+| --- | --- | --- | --- | --- | --- |
+| Points if inside | 100 | 96 | 92 | 80 | 60 |
+
+Catching matters most, so the radius belongs where you are unsure, and where the multiplier is
+high. A miss earns half of what a Classic tap at that distance from the edge would.
+
+**Encircle**: `100 x (share of cities caught)² x 0.7 per city that should be outside x size`.
+Size is 1 up to 1.1 times the smallest possible radius, then falls in proportion: twice the
+perfect radius halves the score. The smallest circle is calculated exactly. Cities to
+keep out are always at least 20% of its radius beyond the edge, so 100 is always possible.
+
+**Atlas**: the location curve, without country bonus for anything but cities. The distance is
+to the nearest point of a river, or 0 anywhere inside a lake, sea, desert, range or island.
+
+**Constellations**: the average of the location curve for the three cities.
+
 **Rounds** count x1, x1, x1, x2, x3, so a perfect game is 800.

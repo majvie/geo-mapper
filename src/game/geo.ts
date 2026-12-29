@@ -68,6 +68,22 @@ export function enclosing(points: LngLat[]): { center: LngLat; radius: number } 
 }
 
 /**
+ * Like `enclosing`, but centred on the middle of the extent instead of the average, so a
+ * detailed outline does not outweigh a single pin. Moves ever smaller steps towards the
+ * farthest point.
+ */
+export function framing(points: LngLat[]): { center: LngLat; radius: number } {
+  const vs = points.map(toVec)
+  let c = toVec(enclosing(points).center)
+  const farthest = () => vs.reduce((a, b) => (dot(c, b) < dot(c, a) ? b : a))
+  for (let i = 2; i < 100; i++) {
+    const f = farthest()
+    c = normalize([c[0] + (f[0] - c[0]) / i, c[1] + (f[1] - c[1]) / i, c[2] + (f[2] - c[2]) / i])
+  }
+  return { center: toLngLat(c), radius: angle(c, farthest()) }
+}
+
+/**
  * Lambert azimuthal equal-area projection around `center`, in km. Areas on this
  * plane equal areas on the globe, so ordinary planar polygon maths applies.
  */
@@ -90,6 +106,11 @@ function signedArea(ring: Vec2[]): number {
     sum += x1 * y2 - x2 * y1
   }
   return sum / 2
+}
+
+/** Even-odd rule on plain coordinates; further rings cut holes. */
+export function insideRings(point: Vec2, rings: Vec2[][]): boolean {
+  return rings.reduce((inside, ring) => inside !== pointInRing(point, ring), false)
 }
 
 function pointInRing([x, y]: Vec2, ring: Vec2[]): boolean {
@@ -154,8 +175,13 @@ export function regionContains(region: Region, point: LngLat): boolean {
 
 /** Closest point on the region's outline, and the distance to it. */
 export function nearestOnOutline(region: Region, point: LngLat): { point: LngLat; km: number } {
+  return nearestOnLine([...region.ring, region.ring[0]], point)
+}
+
+/** Closest point on a line, which may be a single point, and the distance to it. */
+export function nearestOnLine(line: LngLat[], point: LngLat): { point: LngLat; km: number } {
   const p = toVec(point)
-  const ring = region.ring.map(toVec)
+  const ring = line.map(toVec)
   let best = ring[0]
   let bestAngle = Infinity
   const consider = (v: Vec3) => {
@@ -163,8 +189,9 @@ export function nearestOnOutline(region: Region, point: LngLat): { point: LngLat
     if (d < bestAngle) [best, bestAngle] = [v, d]
   }
   ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length]
+    const b = ring[i + 1]
     consider(a)
+    if (!b) return
     const normal = cross(a, b)
     if (Math.hypot(...normal) < 1e-12) return
     const n = normalize(normal)
@@ -173,4 +200,52 @@ export function nearestOnOutline(region: Region, point: LngLat): { point: LngLat
     if (dot(cross(n, a), foot) >= 0 && dot(cross(b, n), foot) >= 0) consider(foot)
   })
   return { point: toLngLat(best), km: bestAngle * EARTH_RADIUS_KM }
+}
+
+/** Initial compass direction from one place to another, in degrees clockwise from north. */
+export function bearing(from: LngLat, to: LngLat): number {
+  const [a, b] = [from[1] * RAD, to[1] * RAD]
+  const d = (to[0] - from[0]) * RAD
+  return Math.atan2(Math.sin(d) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(d)) / RAD
+}
+
+/** The place reached by travelling `km` in a compass direction. */
+export function destination(from: LngLat, direction: number, km: number): LngLat {
+  const [lat, t, d] = [from[1] * RAD, direction * RAD, km / EARTH_RADIUS_KM]
+  const lat2 = Math.asin(clamp(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(t), -1, 1))
+  const lng = from[0] + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(lat2)) / RAD
+  return [((((lng + 180) % 360) + 360) % 360) - 180, lat2 / RAD]
+}
+
+export interface Circle {
+  center: LngLat
+  radiusKm: number
+}
+
+export function circleRing({ center, radiusKm }: Circle, steps = 120): LngLat[] {
+  return Array.from({ length: steps }, (_, i) => destination(center, (360 * i) / steps, radiusKm))
+}
+
+/**
+ * The smallest circle around a handful of places. It always has either two of them at
+ * opposite ends or three on its edge, so trying every pair and triple finds it exactly.
+ */
+export function smallestCircle(points: LngLat[]): Circle {
+  const vs = points.map(toVec)
+  const centers: Vec3[] = []
+  vs.forEach((a, i) => vs.slice(i + 1).forEach((b, j) => {
+    centers.push(normalize([a[0] + b[0], a[1] + b[1], a[2] + b[2]]))
+    for (const c of vs.slice(i + j + 2)) {
+      const n = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]])
+      if (Math.hypot(...n) < 1e-12) continue
+      const m = normalize(n)
+      centers.push(dot(m, a) >= 0 ? m : [-m[0], -m[1], -m[2]])
+    }
+  }))
+  let best: Circle = { center: points[0], radiusKm: vs.length > 1 ? Infinity : 0 }
+  for (const c of centers) {
+    const radiusKm = Math.max(...vs.map((v) => angle(c, v))) * EARTH_RADIUS_KM
+    if (radiusKm < best.radiusKm) best = { center: toLngLat(c), radiusKm }
+  }
+  return best
 }

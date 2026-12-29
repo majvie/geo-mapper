@@ -1,7 +1,7 @@
 import { mesh, feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import type { City } from './cities'
-import { unwrap, type LngLat } from './geo'
+import { insideRings, unwrap, type LngLat } from './geo'
 import type { PlaceMatch } from './scoring'
 
 export interface Countries {
@@ -20,18 +20,6 @@ const ALIASES: Record<string, string> = { Somaliland: '706', 'N. Cyprus': '196' 
 interface Shape {
   code: string
   polygons: { rings: LngLat[][]; west: number; east: number; south: number; north: number }[]
-}
-
-function insideRings([x, y]: LngLat, rings: LngLat[][]): boolean {
-  let inside = false
-  for (const ring of rings) {
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [xi, yi] = ring[i]
-      const [xj, yj] = ring[j]
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
-    }
-  }
-  return inside
 }
 
 export function readCountries(topology: Topology, cities: City[]): Countries {
