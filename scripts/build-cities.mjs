@@ -43,6 +43,9 @@ const EXCLUDED_NAMES = new Set(['Hanjishart', 'Rasapūdipalem', 'Malingao', 'Bud
 // GeoNames flags no capital for these two. Ramallah is the administrative seat.
 const EXTRA_CAPITALS = new Set([281184 /* Jerusalem */, 282239 /* Ramallah */])
 
+// GeoNames has 0 for Ngerulmud; this is its state, Melekeok (2020 census).
+const POPULATIONS = new Map([[8063361, 318]])
+
 const RENAMED_CITIES = { Köln: 'Cologne' }
 const RENAMED_COUNTRIES = { 'Palestinian Territory': 'Palestine' }
 
@@ -81,7 +84,7 @@ const all = rows(strFromU8(unzipSync(zip)['cities15000.txt']))
     feature: r[7],
     code: r[8],
     region: regions.get(`${r[8]}.${r[10]}`),
-    population: Number(r[14]),
+    population: POPULATIONS.get(Number(r[0])) ?? Number(r[14]),
     capital: (r[7] === 'PPLC' && !TERRITORIES.has(r[8])) || EXTRA_CAPITALS.has(Number(r[0])),
   }))
   // PPLX = section of a populated place; PPLH/PPLQ/PPLW = historical or abandoned

@@ -1,10 +1,10 @@
 import { formatArea, formatCount, formatKm } from '../game/format'
 import type { RoundResult } from '../game/state'
 
-function describe(r: RoundResult): string {
-  if (r.guess.kind === 'point') return `${formatKm(r.distanceKm)} away`
-  const area = formatArea(r.guess.region.areaKm2)
-  return r.hit ? `Inside your ${area} area` : `${formatKm(r.distanceKm)} outside your ${area} area`
+function describe({ guess, hit, distanceKm }: RoundResult): string {
+  if (guess.kind !== 'region') return `${formatKm(distanceKm)} away`
+  const area = formatArea(guess.region.areaKm2)
+  return hit ? `Inside your ${area} area` : `${formatKm(distanceKm)} outside your ${area} area`
 }
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function ResultCard({ result, last, onNext }: Props) {
-  const { city, score, multiplier } = result
+  const { city, guess, score, parts } = result
   return (
     <section className="card" aria-live="polite">
       <div>
@@ -22,11 +22,14 @@ export function ResultCard({ result, last, onNext }: Props) {
           {city.name}, {city.country}
           <small>{city.isCapital ? 'Capital · ' : ''}Population {formatCount(city.population)}</small>
         </p>
-        <p>{describe(result)}</p>
+        <p>{describe(result)}{parts && <b> {parts.location}</b>}</p>
+        {guess.kind === 'population' && parts && (
+          <p>You guessed {formatCount(guess.population)} people<b> {parts.population}</b></p>
+        )}
       </div>
       <p className="card-score">
-        {score * multiplier}
-        <small>{score} × {multiplier}</small>
+        {score}
+        <small>of 100</small>
       </p>
       <button className="primary" onClick={onNext} autoFocus>{last ? 'See results' : 'Next city'}</button>
     </section>

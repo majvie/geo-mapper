@@ -1,32 +1,38 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Globe } from './components/Globe'
+import { PopulationPicker } from './components/PopulationPicker'
 import { ResultCard } from './components/ResultCard'
 import { Summary } from './components/Summary'
 import { loadCities, type City } from './game/cities'
 import type { LngLat, Region } from './game/geo'
 import { formatArea } from './game/format'
-import { insideScore, ROUND_MULTIPLIERS } from './game/scoring'
-import { advance, currentRound, newGame, submitGuess, totalScore, type Game, type Mode } from './game/state'
+import { populationRange } from './game/population'
+import { insideScore } from './game/scoring'
+import { MODE_LABELS } from './game/share'
+import { advance, currentRound, maxScore, newGame, submitGuess, totalScore, type Game, type Mode } from './game/state'
 
-const MODES: { id: Mode; label: string; help: string }[] = [
-  { id: 'classic', label: 'Classic', help: 'Rotate the globe, then tap as close to the city as you can.' },
-  {
-    id: 'confidence', label: 'Confidence',
-    help: 'Press and hold, then circle where you think the city is. Smaller areas score more, but only if you catch it.',
-  },
-]
+const MODES: Mode[] = ['classic', 'confidence', 'population']
+const HELP: Record<Mode, string> = {
+  classic: 'Rotate the globe, then tap as close to the city as you can.',
+  confidence: 'Find the spot, then draw a circle around it. Smaller areas score more, but only if you catch the city.',
+  population: 'Tap where the city is, then guess how many people live there. Each counts for half.',
+}
 
 /** `?seed=anything` gives everyone the same five cities; otherwise each game is random. */
-const sharedSeed = new URLSearchParams(window.location.search).get('seed')
+const params = new URLSearchParams(window.location.search)
+const sharedSeed = params.get('seed')
+const startMode = MODES.find((m) => m === params.get('mode')) ?? 'classic'
 const randomSeed = () => Math.random().toString(36).slice(2, 10)
 
 export function App() {
   const [cities, setCities] = useState<City[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [mode, setMode] = useState<Mode>('classic')
+  const [mode, setMode] = useState<Mode>(startMode)
   // Each tab keeps its own game, so switching back and forth loses nothing.
   const [games, setGames] = useState<Record<Mode, Game> | null>(null)
   const [region, setRegion] = useState<Region | null>(null)
+  /** Population mode: the pin that has been placed but not confirmed. */
+  const [draft, setDraft] = useState<LngLat | null>(null)
   const [drawTool, setDrawTool] = useState(false)
   const [hint, setHint] = useState<{ text: string } | null>(null)
 
@@ -39,6 +45,7 @@ export function App() {
         setGames({
           classic: newGame('classic', list, sharedSeed ?? randomSeed()),
           confidence: newGame('confidence', list, sharedSeed ?? randomSeed()),
+          population: newGame('population', list, sharedSeed ?? randomSeed()),
         })
       },
       (e: Error) => current && setError(e.message),
@@ -57,17 +64,23 @@ export function App() {
     [mode],
   )
   const guessPoint = useCallback(
-    (point: LngLat) => update((g) => submitGuess(g, { kind: 'point', point })),
-    [update],
+    (point: LngLat) => {
+      if (mode === 'population') setDraft(point)
+      else update((g) => submitGuess(g, { kind: 'point', point }))
+    },
+    [mode, update],
   )
   const drawRegion = useCallback((next: Region | null) => {
     setRegion(next)
     setHint(null)
+    if (next) setDrawTool(false) // done: one finger rotates the globe again
   }, [])
   const showHint = useCallback((text: string) => setHint({ text }), [])
 
+  const range = useMemo(() => cities && populationRange(cities), [cities])
+
   if (error) return <div className="message">{error}. Please reload the page.</div>
-  if (!games || !cities) return <div className="message">Loading cities…</div>
+  if (!games || !cities || !range) return <div className="message">Loading cities…</div>
 
   const game = games[mode]
   const round = currentRound(game)
@@ -76,21 +89,35 @@ export function App() {
   const result = guessing ? null : game.results[round]
   const shownRegion = result ? (result.guess.kind === 'region' ? result.guess.region : null) : region
 
+  const clearGuess = () => {
+    setRegion(null)
+    setDraft(null)
+    setDrawTool(false)
+    setHint(null)
+  }
   const switchMode = (next: Mode) => {
     if (next === mode) return
     setMode(next)
-    setRegion(null)
-    setHint(null)
+    clearGuess()
   }
   const confirmRegion = () => {
     if (!region) return
     update((g) => submitGuess(g, { kind: 'region', region }))
-    setRegion(null)
-    setHint(null)
+    clearGuess()
+  }
+  const confirmPopulation = (population: number) => {
+    if (!draft) return
+    update((g) => submitGuess(g, { kind: 'population', point: draft, population }))
+    clearGuess()
   }
   const playAgain = () => {
     update(() => newGame(mode, cities, randomSeed()))
+    clearGuess()
+  }
+  const startDrawing = () => {
     setRegion(null)
+    setHint(null)
+    setDrawTool(true)
   }
 
   return (
@@ -101,6 +128,7 @@ export function App() {
         guessing={guessing}
         drawTool={drawTool}
         region={shownRegion}
+        draft={draft}
         result={result}
         onPoint={guessPoint}
         onRegion={drawRegion}
@@ -108,46 +136,64 @@ export function App() {
       />
 
       <header className="hud">
+        <div className="brand">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" />
+          <span>Geo Mapper</span>
+        </div>
         <nav className="tabs" role="tablist" aria-label="Game mode">
           {MODES.map((m) => (
-            <button key={m.id} role="tab" aria-selected={m.id === mode} onClick={() => switchMode(m.id)}>
-              {m.label}
+            <button key={m} role="tab" aria-selected={m === mode} onClick={() => switchMode(m)}>
+              {MODE_LABELS[m]}
             </button>
           ))}
         </nav>
         {game.phase !== 'finished' && (
           <>
-            <p className="round">
-              Round {round + 1} of {game.cities.length} · {ROUND_MULTIPLIERS[round]}× points
-            </p>
+            <p className="round">Round {round + 1} of {game.cities.length}</p>
             <h1>
               Find <em>{city.name}, {city.country}</em>
             </h1>
           </>
         )}
-        {round === 0 && guessing && !region && <p className="help">{MODES.find((m) => m.id === mode)!.help}</p>}
+        {round === 0 && guessing && !region && !draft && !drawTool && <p className="help">{HELP[mode]}</p>}
       </header>
 
       <div className="score" aria-live="polite">
         <span>Score</span>
-        <strong>{totalScore(game)}</strong>
+        <strong>{totalScore(game)}</strong><small> / {maxScore(game)}</small>
       </div>
 
       {hint && guessing && <div className="hint" role="status">{hint.text}</div>}
 
       {mode === 'confidence' && guessing && (
         <div className="toolbar">
-          {region && (
-            <p>
-              {formatArea(region.areaKm2)} · <strong>{insideScore(region.areaKm2)} points</strong> if the city is inside
-            </p>
+          {drawTool ? (
+            <>
+              <p>Circle the area with one finger or the mouse</p>
+              <div className="buttons">
+                <button onClick={() => setDrawTool(false)}>Cancel</button>
+              </div>
+            </>
+          ) : region ? (
+            <>
+              <p>
+                <strong>{insideScore(region.areaKm2)} points</strong> if the city is inside
+                <small>{formatArea(region.areaKm2)}</small>
+              </p>
+              <div className="buttons">
+                <button onClick={startDrawing}>Redraw</button>
+                <button className="primary" onClick={confirmRegion}>Confirm</button>
+              </div>
+            </>
+          ) : (
+            <div className="buttons">
+              <button className="primary" onClick={startDrawing}>✏️ Draw area</button>
+            </div>
           )}
-          <div className="buttons">
-            <button aria-pressed={!drawTool} onClick={() => setDrawTool(false)}>✋ Move</button>
-            <button aria-pressed={drawTool} onClick={() => setDrawTool(true)}>✏️ Draw</button>
-            <button className="primary" disabled={!region} onClick={confirmRegion}>Confirm</button>
-          </div>
         </div>
+      )}
+      {mode === 'population' && guessing && draft && (
+        <PopulationPicker key={`${game.seed}-${round}`} range={range} onConfirm={confirmPopulation} />
       )}
 
       {game.phase === 'revealed' && result && (
@@ -157,7 +203,9 @@ export function App() {
           onNext={() => update(advance)}
         />
       )}
-      {game.phase === 'finished' && <Summary game={game} onPlayAgain={playAgain} />}
+      {game.phase === 'finished' && (
+        <Summary key={game.seed} game={game} onPlayAgain={playAgain} />
+      )}
     </>
   )
 }

@@ -1,10 +1,13 @@
 import { pickCities, seededRandom, type City } from './cities'
 import { distanceKm, nearestOnOutline, regionContains, type LngLat, type Region } from './geo'
-import { classicScore, confidenceScore, ROUND_MULTIPLIERS } from './scoring'
+import { classicScore, confidenceScore, MAX_ROUND, populationScore } from './scoring'
 
-export type Mode = 'classic' | 'confidence'
+export type Mode = 'classic' | 'confidence' | 'population'
 
-export type Guess = { kind: 'point'; point: LngLat } | { kind: 'region'; region: Region }
+export type Guess =
+  | { kind: 'point'; point: LngLat }
+  | { kind: 'region'; region: Region }
+  | { kind: 'population'; point: LngLat; population: number }
 
 /** Everything about one answer. This is the record to send to a server later on. */
 export interface RoundResult {
@@ -15,9 +18,10 @@ export interface RoundResult {
   /** Distance to the tap or region edge; 0 if the city is inside the region. */
   distanceKm: number
   hit: boolean
-  /** 0-100, before the multiplier. */
+  /** 0-100. */
   score: number
-  multiplier: number
+  /** The two halves of a population round, each 0-100; `score` is their average. */
+  parts?: { location: number; population: number }
 }
 
 export interface Game {
@@ -38,28 +42,32 @@ export function currentRound(game: Game): number {
 }
 
 export function totalScore(game: Game): number {
-  return game.results.reduce((sum, r) => sum + r.score * r.multiplier, 0)
+  return game.results.reduce((sum, r) => sum + r.score, 0)
 }
 
-export function evaluate(city: City, guess: Guess, round: number): RoundResult {
-  const multiplier = ROUND_MULTIPLIERS[round]
-  if (guess.kind === 'point') {
-    const km = distanceKm(guess.point, city.location)
-    return { city, guess, from: guess.point, distanceKm: km, hit: false, score: classicScore(km), multiplier }
+export function maxScore(game: Game): number {
+  return game.cities.length * MAX_ROUND
+}
+
+export function evaluate(city: City, guess: Guess): RoundResult {
+  if (guess.kind === 'region') {
+    const hit = regionContains(guess.region, city.location)
+    const edge = nearestOnOutline(guess.region, city.location)
+    const km = hit ? 0 : edge.km
+    return { city, guess, from: edge.point, distanceKm: km, hit, score: confidenceScore(guess.region.areaKm2, km) }
   }
-  const hit = regionContains(guess.region, city.location)
-  const edge = nearestOnOutline(guess.region, city.location)
-  const km = hit ? 0 : edge.km
-  return {
-    city, guess, from: edge.point, distanceKm: km, hit, multiplier,
-    score: confidenceScore(guess.region.areaKm2, km),
-  }
+  const km = distanceKm(guess.point, city.location)
+  const base = { city, guess, from: guess.point, distanceKm: km, hit: false }
+  const location = classicScore(km)
+  if (guess.kind === 'point') return { ...base, score: location }
+  const population = populationScore(guess.population, city.population)
+  return { ...base, score: Math.round((location + population) / 2), parts: { location, population } }
 }
 
 export function submitGuess(game: Game, guess: Guess): Game {
   if (game.phase !== 'guessing') return game
-  const round = game.results.length
-  return { ...game, results: [...game.results, evaluate(game.cities[round], guess, round)], phase: 'revealed' }
+  const city = game.cities[game.results.length]
+  return { ...game, results: [...game.results, evaluate(city, guess)], phase: 'revealed' }
 }
 
 export function advance(game: Game): Game {

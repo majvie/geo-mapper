@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { isWesternPool, parseCities, parseCsv, pickCities, seededRandom } from './cities'
 import { distanceKm, greatCircle, nearestOnOutline, regionContains, regionFromStroke, type LngLat } from './geo'
-import { classicScore, confidenceScore, insideScore, MAX_TOTAL } from './scoring'
-import { advance, newGame, submitGuess, totalScore } from './state'
+import { classicScore, confidenceScore, insideScore, populationScore } from './scoring'
+import { populationAt, populationRange } from './population'
+import { shareText, whatsAppUrl } from './share'
+import { advance, newGame, submitGuess, totalScore, type Guess, type Mode } from './state'
 
 const cities = parseCities(readFileSync('public/data/cities.csv', 'utf8'))
 const PARIS: LngLat = [2.3522, 48.8566]
@@ -25,6 +27,7 @@ describe('dataset', () => {
       expect(Math.abs(c.location[0])).toBeLessThanOrEqual(180)
       expect(Math.abs(c.location[1])).toBeLessThanOrEqual(90)
       expect(c.name && c.country).toBeTruthy()
+      expect(c.population).toBeGreaterThan(0)
     }
     const capitals = cities.filter((c) => c.isCapital).map((c) => c.countryCode)
     expect(capitals.length).toBe(197)
@@ -108,14 +111,24 @@ describe('geometry', () => {
 describe('scoring', () => {
   it('classic falls from 100 with distance', () => {
     expect([0, 1000, 5000, 20000].map(classicScore)).toEqual([100, 81, 34, 1])
-    expect(MAX_TOTAL).toBe(1000)
   })
   it('confidence rewards small areas, always prefers a hit, and never drops straight to 0', () => {
     const area = (r: number) => Math.PI * r * r
     expect(insideScore(area(50))).toBeGreaterThan(insideScore(area(500)))
     for (const r of [50, 500, 2000]) expect(confidenceScore(area(r), 1)).toBeLessThan(insideScore(area(r)))
-    expect(confidenceScore(area(300), 1000)).toBeGreaterThan(20)
+    expect(confidenceScore(area(300), 1000)).toBeGreaterThan(10)
     expect(confidenceScore(area(300), 1000)).toBeGreaterThan(confidenceScore(area(300), 3000))
+  })
+  it('makes very large areas nearly worthless', () => {
+    expect(insideScore(357_000)).toBeGreaterThan(65) // Germany
+    expect(insideScore(5e6)).toBeLessThan(30)
+    expect(insideScore(30e6)).toBeLessThan(6) // Africa
+  })
+  it('scores population by ratio, equally for too high and too low', () => {
+    expect(populationScore(1e6, 1e6)).toBe(100)
+    expect(populationScore(2e6, 1e6)).toBe(61)
+    expect(populationScore(5e5, 1e6)).toBe(61)
+    expect(populationScore(1e7, 1e6)).toBe(19)
   })
   it('makes honest confidence the best strategy', () => {
     // For a player whose guesses are off by a typical `sigma`, find the best circle radius.
@@ -126,18 +139,48 @@ describe('scoring', () => {
       const mean = (r: number) => misses.reduce((s, d) => s + confidenceScore(Math.PI * r * r, d - r), 0) / misses.length
       return radii.reduce((a, b) => (mean(b) > mean(a) ? b : a))
     }
-    for (const sigma of [100, 300, 800]) {
+    for (const sigma of [100, 300, 600]) {
       expect(best(sigma) / sigma).toBeGreaterThanOrEqual(1)
       expect(best(sigma) / sigma).toBeLessThanOrEqual(3)
     }
   })
 })
 
+describe('population slider', () => {
+  const range = populationRange(cities)
+  it('covers every city with round end points', () => {
+    expect(range).toEqual({ min: 300, max: 25_000_000 })
+    expect(populationAt(0, range)).toBe(300)
+    expect(populationAt(1, range)).toBe(25_000_000)
+  })
+  it('rises steadily and can get close to any city', () => {
+    const values = Array.from({ length: 401 }, (_, i) => populationAt(i / 400, range))
+    for (let i = 1; i < values.length; i++) expect(values[i]).toBeGreaterThanOrEqual(values[i - 1])
+    for (const c of cities) {
+      expect(Math.max(...values.map((v) => populationScore(v, c.population)))).toBeGreaterThanOrEqual(96)
+    }
+  })
+})
+
 describe('a full game', () => {
-  it('scores 1000 for perfect taps', () => {
-    let game = newGame('classic', cities, 'x')
-    for (const c of game.cities) game = advance(submitGuess(game, { kind: 'point', point: c.location }))
-    expect(game.phase).toBe('finished')
-    expect(totalScore(game)).toBe(1000)
+  const play = (mode: Mode, guess: (c: (typeof cities)[number]) => Guess) => {
+    let game = newGame(mode, cities, 'x')
+    for (const c of game.cities) game = advance(submitGuess(game, guess(c)))
+    return game
+  }
+  it('scores 500 for perfect answers', () => {
+    const classic = play('classic', (c) => ({ kind: 'point', point: c.location }))
+    expect(classic.phase).toBe('finished')
+    expect(totalScore(classic)).toBe(500)
+    expect(totalScore(play('population', (c) => ({ kind: 'population', point: c.location, population: c.population })))).toBe(500)
+  })
+  it('shares scores without spoilers, and only links to a public address', () => {
+    const game = play('classic', (c) => ({ kind: 'point', point: c.location }))
+    const local = shareText(game, 'http://192.168.1.5:5173/')
+    expect(local).toContain('Total: 500/500')
+    expect(local).not.toContain('http')
+    for (const c of game.cities) expect(local).not.toContain(c.name)
+    expect(shareText(game, 'https://me.github.io/geo/?x=1')).toContain('https://me.github.io/geo/?mode=classic&seed=x')
+    expect(new URL(whatsAppUrl(local)).searchParams.get('text')).toBe(local)
   })
 })

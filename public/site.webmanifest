@@ -1,0 +1,13 @@
+{
+  "name": "Geo Mapper",
+  "short_name": "Geo Mapper",
+  "description": "Find five cities on the globe.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#00000f",
+  "theme_color": "#00000f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

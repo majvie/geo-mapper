@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { formatKm, scoreEmoji } from '../game/format'
-import { MAX_TOTAL } from '../game/scoring'
-import { totalScore, type Game } from '../game/state'
+import { copyText, MODE_LABELS, shareText, whatsAppUrl } from '../game/share'
+import { maxScore, totalScore, type Game, type RoundResult } from '../game/state'
+
+function detail(r: RoundResult): string {
+  if (r.hit) return 'Inside your area'
+  if (r.parts) return `${formatKm(r.distanceKm)} · location ${r.parts.location}, population ${r.parts.population}`
+  return formatKm(r.distanceKm)
+}
 
 interface Props {
   game: Game
@@ -10,39 +16,33 @@ interface Props {
 
 export function Summary({ game, onPlayAgain }: Props) {
   const [copyLabel, setCopyLabel] = useState('Copy result')
-  const total = totalScore(game)
-
-  const copy = async () => {
-    const mode = game.mode === 'classic' ? 'Classic' : 'Confidence'
-    const rounds = game.results.map((r) => `${scoreEmoji(r.score)}${r.score}`).join(' ')
-    try {
-      await navigator.clipboard.writeText(`Geo Mapper · ${mode}\n${rounds}\n${total}/${MAX_TOTAL}`)
-      setCopyLabel('Copied')
-    } catch {
-      setCopyLabel('Could not copy')
-    }
-  }
+  const text = shareText(game, window.location.href)
 
   return (
     <div className="overlay">
       <section className="summary" role="dialog" aria-label="Final score">
-        <p className="round">Final score</p>
-        <p className="total">{total}<small> / {MAX_TOTAL}</small></p>
+        <p className="round">{MODE_LABELS[game.mode]} · final score</p>
+        <p className="total">{totalScore(game)}<small> / {maxScore(game)}</small></p>
         <ol>
           {game.results.map((r) => (
             <li key={r.city.id}>
               <span>{scoreEmoji(r.score)}</span>
               <span>
                 {r.city.name}, {r.city.country}
-                <small>{r.hit ? 'Inside your area' : formatKm(r.distanceKm)}</small>
+                <small>{detail(r)}</small>
               </span>
-              <span>{r.score * r.multiplier}<small>{r.score} × {r.multiplier}</small></span>
+              <span>{r.score}</span>
             </li>
           ))}
         </ol>
-        <div className="buttons">
-          <button onClick={copy}>{copyLabel}</button>
-          <button className="primary" onClick={onPlayAgain} autoFocus>Play again</button>
+        <div className="actions">
+          <a className="button whatsapp" href={whatsAppUrl(text)} target="_blank" rel="noreferrer">
+            Share on WhatsApp
+          </a>
+          <button onClick={async () => setCopyLabel((await copyText(text)) ? 'Copied' : 'Could not copy')}>
+            {copyLabel}
+          </button>
+          <button className="primary" onClick={onPlayAgain}>Play again</button>
         </div>
       </section>
     </div>

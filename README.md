@@ -4,6 +4,7 @@ A browser geography game inspired by [MapTap](https://maptap.gg/): find five cit
 
 - **Classic**: tap where you think the city is. The closer, the more points.
 - **Confidence**: draw a loop around where you think it is. Smaller loops are worth more, if they catch the city.
+- **Population**: tap the city, then guess how many people live there.
 
 Everything runs in the browser; there is no server.
 
@@ -12,12 +13,13 @@ Everything runs in the browser; there is no server.
 ```sh
 pnpm install
 pnpm dev            # http://localhost:5173
+pnpm dev:phone      # also reachable from your phone on the same Wi-Fi
 pnpm test
 pnpm build          # static site in dist/, works under any sub-path
 pnpm build:cities   # regenerate public/data/cities.csv from GeoNames
 ```
 
-Add `?seed=anything` to the address to give everyone the same first game.
+Add `?seed=anything` to the address to give everyone the same first game, and `&mode=confidence` to open a tab directly.
 
 ## Where things are
 
@@ -27,16 +29,19 @@ Add `?seed=anything` to the address to give everyone the same first game.
 | `src/game/cities.ts` | Which cities appear in which round |
 | `src/game/geo.ts` | Distances, areas, cleaning up drawn loops |
 | `src/game/state.ts` | Game flow; `RoundResult` is the record to log later |
+| `src/game/population.ts` | Population slider range and scale |
+| `src/game/share.ts` | The WhatsApp and copy text |
 | `src/components/Globe.tsx` | The globe, tapping and drawing |
 | `scripts/build-cities.mjs` | City selection rules and exclusions |
 
 ## Scoring
 
-Each round is worth 0-100, multiplied by 1, 1, 2, 3 and 3, for a maximum of 1000.
+Every round is worth 0-100 points, so a perfect game is 500.
 
 - Classic: `100 * exp(-distance / 4643 km)`
-- Confidence, city inside: `100 * exp(-r / 3000 km)`, where `r` is the radius of a circle with the same area
-- Confidence, city outside: the same value `* 0.6 * exp(-distance to edge / 2000 km)`
+- Confidence, city inside: `100 * exp(-r / 1000 km)`, where `r` is the radius of a circle with the same area
+- Confidence, city outside: the same value `* 0.5 / (1 + distance to edge / 500 km)`
+- Population: the average of the Classic score and `100 * exp(-0.5 * |log2(guess / actual)|)`
 
 ## Data
 

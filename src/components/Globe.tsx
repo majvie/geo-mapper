@@ -75,7 +75,7 @@ function zoomForRadius(px: number, lat: number) {
 function wholeGlobeZoomAt(w: number, h: number, lat: number) {
   // Perspective makes the visible disc smaller than the sphere's true radius, so
   // solve for the radius. MapLibre's camera sits 1.5 screen heights away.
-  const disc = Math.min(w, h) * 0.43
+  const disc = Math.min(w * 0.47, h * 0.43)
   const d = 1.5 * h
   return zoomForRadius((disc ** 2 + Math.sqrt(disc ** 4 + (disc * d) ** 2)) / d, lat)
 }
@@ -121,6 +121,8 @@ interface Props {
   /** Draw on any drag, instead of only after press-and-hold. */
   drawTool: boolean
   region: Region | null
+  /** A pin that is placed but not confirmed yet. */
+  draft: LngLat | null
   result: RoundResult | null
   onPoint: (point: LngLat) => void
   onRegion: (region: Region | null) => void
@@ -134,7 +136,7 @@ export function Globe(props: Props) {
   const latest = useRef(props)
   useEffect(() => { latest.current = props })
 
-  const { mode, roundKey, guessing, drawTool, region, result } = props
+  const { mode, roundKey, guessing, drawTool, region, draft, result } = props
 
   useEffect(() => {
     const el = container.current!
@@ -160,7 +162,7 @@ export function Globe(props: Props) {
       const { mode, guessing, onPoint, onHint, region } = latest.current
       if (!guessing) return
       if (mode === 'confidence') {
-        if (!region) onHint('Draw a loop around the area where you think the city is.')
+        if (!region) onHint('Tap “Draw area”, then circle where you think the city is.')
         return
       }
       const point = pick(e.point.x, e.point.y)
@@ -190,7 +192,6 @@ export function Globe(props: Props) {
       m.stop()
       m.dragPan.disable()
       stroke = []
-      el.classList.add('is-drawing')
       navigator.vibrate?.(15)
       latest.current.onRegion(null)
       extend(start.x, start.y)
@@ -199,7 +200,6 @@ export function Globe(props: Props) {
       window.clearTimeout(timer)
       const drawn = stroke
       start = stroke = null
-      el.classList.remove('is-drawing')
       if (!latest.current.drawTool) m.dragPan.enable()
       if (!drawn) return
       const made = commit ? regionFromStroke(drawn) : null
@@ -209,6 +209,8 @@ export function Globe(props: Props) {
     }
 
     const down = (e: PointerEvent) => {
+      // The primary pointer is the first finger down, so any others are stale.
+      if (e.isPrimary) pointers.clear()
       pointers.add(e.pointerId)
       if (pointers.size > 1) return end(false) // a second finger means pinch
       const { mode, guessing, drawTool } = latest.current
@@ -279,6 +281,12 @@ export function Globe(props: Props) {
     if (map) setData(map, 'region', region && toPolygon(region.ring))
   }, [map, region])
 
+  useEffect(() => {
+    if (!map || !draft) return
+    const marker = new maplibregl.Marker({ element: pin('pin-guess') }).setLngLat(draft).addTo(map)
+    return () => { marker.remove() }
+  }, [map, draft])
+
   // Zoom back out for each new round.
   useEffect(() => {
     if (map && guessing) map.easeTo({ zoom: wholeGlobeZoom(map), duration: 900 })
@@ -289,7 +297,7 @@ export function Globe(props: Props) {
     if (!map || !result) return
     const { city, guess, from, hit } = result
     const markers = [new maplibregl.Marker({ element: pin('pin-city', city.name) }).setLngLat(city.location).addTo(map)]
-    if (guess.kind === 'point') {
+    if (guess.kind !== 'region') {
       markers.push(new maplibregl.Marker({ element: pin('pin-guess') }).setLngLat(guess.point).addTo(map))
     }
     if (!hit) setData(map, 'line', toLine(greatCircle(from, city.location)))
@@ -309,5 +317,5 @@ export function Globe(props: Props) {
     }
   }, [map, result])
 
-  return <div ref={container} className={`globe ${guessing ? `aim-${mode}` : ''}`} />
+  return <div ref={container} className={`globe ${guessing && (mode !== 'confidence' || drawTool) ? 'is-aiming' : ''}`} />
 }
