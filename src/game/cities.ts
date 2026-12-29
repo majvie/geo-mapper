@@ -8,6 +8,8 @@ export interface City {
   continent: string
   location: LngLat
   population: number
+  /** Year of the population figure, or null if unknown. */
+  populationYear: number | null
   isCapital: boolean
   /** Id of the country in the border map. */
   countryShape: string
@@ -41,6 +43,7 @@ export function parseCities(csv: string): City[] {
     continent: r.continent,
     location: [Number(r.lng), Number(r.lat)],
     population: Number(r.population),
+    populationYear: r.population_year ? Number(r.population_year) : null,
     isCapital: r.is_capital === '1',
     countryShape: r.country_shape,
   }))
@@ -76,7 +79,7 @@ export function seededRandom(seed: string): Random {
 /**
  * Draws a country first and then one of its cities, never repeating a country.
  * Countries are weighted by the square root of their city count; otherwise China,
- * with about 170 cities over a million, would dominate the last two rounds.
+ * with about 150 cities over a million, would dominate the last two rounds.
  */
 function draw(pool: City[], count: number, random: Random): City[] {
   const byCountry = new Map<string, City[]>()

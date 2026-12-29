@@ -36,6 +36,7 @@ Add `?seed=anything` to the address to give everyone the same first game, and `&
 | `src/game/population.ts` | Population slider range and scale |
 | `src/game/share.ts` | The WhatsApp and copy text |
 | `src/components/Globe.tsx` | The globe, tapping and drawing |
+| `scripts/populations.csv` | Population, year and source per city; edit this to correct one |
 | `scripts/build-cities.mjs` | City selection rules and exclusions |
 
 ## Scoring
@@ -47,6 +48,7 @@ Every answer is worth 0-100 points, and rounds count x1, x1, x1, x2, x3, so a pe
 
 The imagery and city licences require credit. It is shown on the results screen; please keep it.
 
-- Cities: [GeoNames](https://www.geonames.org), CC BY 4.0. City populations there vary in quality, especially in China and India.
+- Cities: [GeoNames](https://www.geonames.org), CC BY 4.0.
+- Populations: mostly Wikipedia and Wikidata, with year; see [docs/populations.md](docs/populations.md).
 - Imagery: NASA EOSDIS GIBS (Blue Marble) and [Sentinel-2 cloudless](https://s2maps.eu) by EOX.
 - Borders: Natural Earth, via `world-atlas`.

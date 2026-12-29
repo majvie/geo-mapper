@@ -20,7 +20,10 @@ export function ResultCard({ result, last, onNext }: Props) {
       <div>
         <p className="card-city">
           {city.name}, {city.country}
-          <small>{city.isCapital ? 'Capital · ' : ''}Population {formatCount(city.population)}</small>
+          <small>
+            {city.isCapital ? 'Capital · ' : ''}Population {formatCount(city.population)}
+            {city.populationYear && ` (${city.populationYear})`}
+          </small>
         </p>
         <p>{describe(result)}{parts && <b> {parts.location}</b>}</p>
         {bonus && <p className="bonus">Right {bonus.match}: +{bonus.points} included</p>}

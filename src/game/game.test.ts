@@ -45,6 +45,24 @@ describe('dataset', () => {
       for (const c of others) expect(c.population).toBeGreaterThanOrEqual(50_000)
     }
   })
+  it('has up-to-date populations for the city itself', () => {
+    const between = (name: string, country: string, low: number, high: number) => {
+      const p = cities.find((c) => c.name === name && c.country === country)!.population
+      expect(p, name).toBeGreaterThan(low)
+      expect(p, name).toBeLessThan(high)
+    }
+    between('Vienna', 'Austria', 2.0e6, 2.1e6)
+    between('Linyi', 'China', 2e6, 4e6) // not the prefecture's 11 million
+    between('Luxembourg', 'Luxembourg', 1.2e5, 1.6e5) // not the whole country
+    between('Brussels', 'Belgium', 1.2e6, 1.3e6) // not only the central municipality
+    const dated = cities.filter((c) => c.populationYear !== null)
+    expect(dated.length / cities.length).toBeGreaterThan(0.9)
+    for (const c of dated) expect(c.populationYear).toBeLessThanOrEqual(2026)
+  })
+  it('never gives two cities of one name the same population', () => {
+    const keys = cities.map((c) => `${c.name.replace(/ \(.*/, '')}|${c.country}|${c.population}`)
+    expect(new Set(keys).size).toBe(cities.length)
+  })
   it('has no two cities with the same label', () => {
     expect(new Set(cities.map((c) => `${c.name}|${c.country}`)).size).toBe(cities.length)
   })
@@ -184,9 +202,9 @@ describe('country lookup', () => {
 describe('population slider', () => {
   const range = populationRange(cities)
   it('covers every city with round end points', () => {
-    expect(range).toEqual({ min: 300, max: 25_000_000 })
+    expect(range).toEqual({ min: 300, max: 22_000_000 })
     expect(populationAt(0, range)).toBe(300)
-    expect(populationAt(1, range)).toBe(25_000_000)
+    expect(populationAt(1, range)).toBe(22_000_000)
   })
   it('rises steadily and can get close to any city', () => {
     const values = Array.from({ length: 401 }, (_, i) => populationAt(i / 400, range))

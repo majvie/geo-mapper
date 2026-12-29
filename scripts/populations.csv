@@ -1,0 +1,1267 @@
+geonames_id,city,country_code,population,year,source
+53654,Mogadishu,SO,3262129,2025,wikipedia
+57289,Hargeysa,SO,1227620,2025,wikidata
+70225,Taiz,YE,940600,2023,wikipedia
+71137,Sanaa,YE,3407814,2024,wikipedia
+88319,Benghazi,LY,859000,2023,wikipedia
+94787,Kirkuk,IQ,1249197,2024,wikipedia
+94824,Karbala,IQ,784219,2024,wikipedia
+95446,Erbil,IQ,1200000,2024,wikipedia
+98182,Baghdad,IQ,7837463,2024,wikipedia
+98463,Sulaymaniyah,IQ,847000,2025,wikipedia
+99072,Mosul,IQ,1792000,2023,wikipedia
+99532,Basrah,IQ,1485000,2024,wikipedia
+100077,Abū Ghurayb,IQ,900000,2025,wikipedia
+101628,Tabuk,SA,594350,2022,wikipedia
+104515,Makkah,SA,2385509,2022,wikipedia
+105343,Jeddah,SA,3751722,2022,wikipedia
+107304,Buraydah,SA,571169,2022,wikipedia
+107968,Ta’if,SA,563282,2022,wikipedia
+108410,Riyadh,SA,7009100,2022,wikipedia
+109223,Madinah,SA,1411599,2022,wikipedia
+110336,Dammam,SA,1386671,,wikipedia
+112931,Tehran,IR,9840100,2026,wikipedia
+113646,Tabriz,IR,1558693,2016,wikidata
+115019,Shiraz,IR,1565572,2016,wikidata
+119208,Qom,IR,1201158,2016,wikipedia
+124665,Mashhad,IR,3208000,2020,wikidata
+128747,Karaj,IR,1592492,2025,wikipedia
+144448,Ahvaz,IR,1184788,2016,wikidata
+146054,Stróvolos,CY,71123,2021,wikipedia
+146214,Paphos,CY,37297,2021,wikipedia
+146268,Nicosia,CY,111797,2021,wikipedia
+146384,Limassol,CY,108105,2021,wikipedia
+146400,Larnaca,CY,72000,2023,wikidata
+146523,Káto Lakatámeia,CY,38345,2011,wikipedia
+146617,Famagusta,CY,55648,2019,wikipedia
+148730,Zanzibar,TZ,709809,2022,wikidata
+152224,Mwanza,TZ,1104521,2022,wikipedia
+160196,Dodoma,TZ,765179,2022,wikipedia
+160263,Dar es Salaam,TZ,4715000,2016,wikidata
+161325,Arusha,TZ,535362,2023,wikidata
+162183,Ashgabat,TM,1030063,2022,wikipedia
+169577,Homs,SY,775404,2017,wikipedia
+170063,Aleppo,SY,2098210,2021,wikipedia
+170654,Damascus,SY,2685360,2024,wikidata
+173576,Latakia,SY,709000,2023,wikipedia
+184745,Nairobi,KE,5603502,2026,wikipedia
+186301,Mombasa,KE,1311860,2020,wikipedia
+195272,Kakamega,KE,107227,2019,wikipedia
+202061,Kigali,RW,1745555,2022,wikidata
+209228,Mbuji-Mayi,CD,2892000,2023,wikidata
+212730,Kisangani,CD,1366000,2022,wikidata
+214481,Kananga,CD,1271704,2015,wikipedia
+217831,Bukavu,CD,870954,2016,wikipedia
+223817,Djibouti,DJ,776966,2024,wikipedia
+223890,Dikhil,DJ,27378,2024,wikipedia
+225284,Ali Sabih,DJ,44782,2024,wikipedia
+232422,Kampala,UG,1797722,2024,wikipedia
+241131,Victoria,SC,30145,2022,wikipedia
+248946,Irbid,JO,569068,2025,wikipedia
+250090,Zarqa,JO,635160,2015,wikipedia
+250441,Amman,JO,4920100,2024,wikipedia
+255274,Piraeus,GR,168151,2021,wikidata
+255524,Peristéri,GR,133630,2021,wikidata
+255683,Pátra,GR,215922,2021,wikipedia
+258576,Lárisa,GR,146377,2021,wikidata
+261414,Kallithéa,GR,97616,2021,wikidata
+261745,Irákleion,GR,145440,2021,wikidata
+264371,Athens,GR,643452,2021,wikipedia
+265488,Acharnés,GR,100857,2021,wikidata
+276781,Beirut,LB,2421354,2023,wikidata
+281102,Rafaḩ,PS,171899,2017,wikipedia
+281124,Khān Yūnis,PS,205125,2017,wikipedia
+281129,Jabālyā,PS,172704,2017,wikipedia
+281133,Gaza,PS,749100,2023,wikidata
+281145,Bayt Lāhyā,PS,89838,2017,wikipedia
+281184,Jerusalem,IL,1050151,2024,wikidata
+282239,Ramallah,PS,43880,2024,wikipedia
+282615,Nablus,PS,177638,2024,wikidata
+285066,Hebron,PS,201063,2017,wikipedia
+285629,Ḩawallī,KW,218141,,wikipedia
+285728,Ar Riqqah,KW,56554,2007,wikipedia
+285787,Kuwait City,KW,3405000,2025,wikipedia
+285839,Al Aḩmadī,KW,23913,2025,wikipedia
+286621,Şalālah,OM,331949,2020,wikidata
+286647,Şaḩam,OM,140000,2017,wikipedia
+287286,Muscat,OM,1720000,2023,wikipedia
+287830,‘Ibrī,OM,163473,,wikipedia
+288764,Bawshar,OM,383257,2020,wikipedia
+288967,Seeb,OM,470878,2020,wikipedia
+289011,Rustaq,OM,120000,2017,wikipedia
+289888,Ar Rayyān,QA,605712,2015,wikipedia
+290030,Doha,QA,1186023,2020,wikipedia
+290104,Sitrah,BH,72601,2012,wikidata
+290215,Jidd Ḩafş,BH,66588,2012,wikipedia
+290247,Madīnat Ḩamad,BH,133550,2012,wikipedia
+290332,Al Muharraq,BH,176583,2012,wikipedia
+290340,Manama,BH,743066,2025,wikipedia
+292223,Dubai,AE,3944751,2025,wikipedia
+292672,Sharjah,AE,1872000,2024,wikipedia
+292913,Al Ain City,AE,873839,2025,wikipedia
+292968,Abu Dhabi,AE,2189860,2024,wikipedia
+293397,Tel Aviv,IL,467875,2021,wikidata
+293703,Rishon LeTsiyyon,IL,258535,2022,wikidata
+293918,Petaẖ Tiqva,IL,244300,2018,wikidata
+294071,Netanya,IL,276766,2024,wikidata
+294751,H̱olon,IL,197935,2022,wikidata
+294801,Haifa,IL,284560,2023,wikidata
+295514,Bnei Brak,IL,193774,2018,wikidata
+295629,Ashdod,IL,225939,2020,wikidata
+298117,Van,TR,530574,,wikipedia
+298333,Şanlıurfa,TR,596637,,wikipedia
+304531,Mersin,TR,1040507,2022,wikidata
+304922,Malatya,TR,742185,2024,wikipedia
+306571,Konya,TR,1433861,2024,wikipedia
+308464,Kayseri,TR,1452458,2024,wikipedia
+311046,İzmir,TR,3025000,2024,wikipedia
+314830,Gaziantep,TR,2222415,2025,wikipedia
+315202,Eskişehir,TR,921630,2024,wikipedia
+315368,Erzurum,TR,767848,2018,wikidata
+316541,Diyarbakır,TR,1833684,2024,wikipedia
+323777,Antalya,TR,1335002,2024,wikipedia
+323786,Ankara,TR,5293367,2024,wikipedia
+325363,Adana,TR,2280484,2024,wikipedia
+333287,Keren,ER,120000,2016,wikipedia
+343300,Asmara,ER,963000,2020,wikidata
+344979,Addis Ababa,ET,5704000,2024,wikidata
+349076,Shubrā al Khaymah,EG,1240289,2021,wikipedia
+358619,Port Said,EG,790000,2024,wikipedia
+359796,Suez,EG,690000,2024,wikipedia
+360630,Cairo,EG,9801536,2023,wikipedia
+360761,Al Mansurah,EG,600000,2024,wikipedia
+360995,Giza,EG,4458135,2023,wikipedia
+361058,Alexandria,EG,5362517,2023,wikidata
+363619,Yei,SS,271197,2020,wikipedia
+363656,Yambio,SS,45685,2014,wikipedia
+363807,Winejok,SS,309921,2008,wikipedia
+363885,Wau,SS,320752,2022,wikipedia
+370737,Malakal,SS,147450,2014,wikipedia
+371712,Kuacjok,SS,78111,2008,wikipedia
+373303,Juba,SS,474156,2026,wikipedia
+374739,Gogrial,SS,44600,2011,wikipedia
+375495,Pajok,SS,49000,2012,wikipedia
+379251,Khartoum North,SD,936349,2012,wikidata
+379252,Khartoum,SD,1974647,2025,wikipedia
+385038,Ar Rifā‘,BH,115495,2012,wikipedia
+412800,Şabāḩ as Sālim,KW,139163,2022,wikipedia
+415189,Aden,YE,1194160,2026,wikipedia
+418863,Isfahan,IR,2238000,2025,wikipedia
+423549,Rumonge,BI,35931,2008,wikipedia
+425378,Bujumbura,BI,1143202,,wikipedia
+426272,Gitega,BI,135467,2020,wikipedia
+428515,Bubanza,BI,20031,2018,wikipedia
+430021,Cibitoke,BI,23885,2008,wikipedia
+430569,Ngozi,BI,39884,2008,wikipedia
+430952,Kayanza,BI,21767,2008,wikipedia
+454310,Ventspils,LV,32479,2026,wikidata
+456172,Riga,LV,588911,2026,wikipedia
+457954,Liepāja,LV,66746,2026,wikidata
+459201,Jūrmala,LV,52926,2026,wikidata
+459279,Jelgava,LV,54408,2026,wikidata
+460413,Daugavpils,LV,77486,2026,wikidata
+468902,Yaroslavl,RU,563717,2025,wikidata
+472045,Voronezh,RU,1041722,2025,wikidata
+472757,Volgograd,RU,1012219,2025,wikidata
+479123,Ulyanovsk,RU,612516,2025,wikidata
+479561,Ufa,RU,1144809,2021,wikidata
+482283,Tolyatti,RU,662683,2025,wikidata
+498677,Saratov,RU,838042,2020,wikidata
+498817,Saint Petersburg,RU,5652922,2025,wikidata
+499099,Samara,RU,1154223,2025,wikidata
+501175,Rostov-on-Don,RU,1143123,2025,wikidata
+511196,Perm,RU,1027518,2025,wikidata
+520555,Nizhniy Novgorod,RU,1198245,2025,wikidata
+524901,Moscow,RU,13274285,2025,wikidata
+542420,Krasnodar,RU,1154885,2025,wikidata
+551487,Kazan,RU,1329825,2025,wikidata
+554840,Izhevsk,RU,616297,2025,wikidata
+587084,Baku,AZ,2356200,2024,wikipedia
+588335,Tartu,EE,97304,2025,wikipedia
+588409,Tallinn,EE,452563,2026,wikipedia
+589580,Pärnu,EE,41520,2024,wikipedia
+590031,Narva,EE,51411,2026,wikipedia
+591260,Kohtla-Järve,EE,33434,2024,wikipedia
+593116,Vilnius,LT,619405,2026,wikipedia
+594739,Šiauliai,LT,112581,2024,wikipedia
+596128,Panevėžys,LT,85774,2026,wikipedia
+597188,Mazeikiai,LT,33249,2023,wikidata
+597231,Marijampolė,LT,36807,2023,wikidata
+598098,Klaipėda,LT,160979,2025,wikipedia
+598316,Kaunas,LT,304198,2024,wikipedia
+601084,Alytus,LT,49952,2026,wikipedia
+611717,Tbilisi,GE,1369400,2026,wikipedia
+616052,Yerevan,AM,1106300,2024,wikidata
+617180,Ungheni,MD,26457,2024,wikidata
+617239,Tiraspol,MD,126306,2025,wikipedia
+617486,Rîbniţa,MD,47949,2014,wikipedia
+618426,Chisinau,MD,720128,2024,wikipedia
+618577,Bender,MD,83919,2023,wikipedia
+625144,Minsk,BY,1995091,2026,wikipedia
+632453,Vantaa,FI,248199,2024,wikidata
+633679,Turku,FI,209633,2025,wikidata
+634963,Tampere,FI,255333,2024,wikidata
+643492,Oulu,FI,217469,2025,wikidata
+649360,Lahti,FI,121832,2025,wikidata
+650224,Kuopio,FI,126572,2025,wikidata
+655194,Jyväskylä,FI,149895,2025,wikidata
+658225,Helsinki,FI,694392,2025,wikidata
+660158,Espoo,FI,325716,2025,wikidata
+683506,Bucharest,RO,1713832,2026,wikipedia
+687700,Zaporizhzhya,UA,710052,2022,wikipedia
+698740,Odesa,UA,1010537,2022,wikipedia
+702550,Lviv,UA,723403,2025,wikipedia
+703448,Kyiv,UA,2952301,2022,wikidata
+703845,Kryvyy Rih,UA,603904,2022,wikipedia
+706483,Kharkiv,UA,1421125,2022,wikipedia
+709717,Donetsk,UA,901645,2022,wikipedia
+709930,Dnipro,UA,968502,2022,wikipedia
+723819,Prešov,SK,81223,2025,wikidata
+724443,Košice,SK,222286,2025,wikidata
+727011,Sofia,BG,1240528,2025,wikipedia
+734077,Thessaloníki,GR,319045,2021,wikipedia
+745044,Istanbul,TR,15754053,2025,wikipedia
+750269,Bursa,TR,2994521,2018,wikidata
+751324,Bağcılar,TR,740069,2022,wikipedia
+756135,Warsaw,PL,1866729,2025,wikipedia
+782756,Korçë,AL,43254,2023,wikidata
+783263,Elbasan,AL,66834,2023,wikidata
+785058,Veles,MK,40664,2021,wikipedia
+785082,Tetovo,MK,63176,2021,wikipedia
+785238,Suva Reka,XK,45713,2024,wikipedia
+785842,Skopje,MK,526502,2021,wikipedia
+786712,Prizren,XK,147428,2024,wikipedia
+786714,Pristina,XK,227466,2024,wikipedia
+786735,Prilep,MK,63308,2021,wikipedia
+788886,Kumanovo,MK,75051,2021,wikipedia
+789225,Mitrovicë,XK,72662,2024,wikipedia
+790295,Gostivar,MK,32814,2021,wikipedia
+790674,Gjilan,XK,82901,2024,wikipedia
+790701,Glogovac,XK,48054,2024,wikipedia
+791646,Gjakovë,XK,78699,2024,wikipedia
+792578,Bitola,MK,69287,2021,wikipedia
+792680,Belgrade,RS,1197714,2022,wikipedia
+877178,Katima Mulilo,NA,46401,2023,wikipedia
+890299,Harare,ZW,1491740,2022,wikipedia
+894701,Bulawayo,ZW,665952,2022,wikipedia
+901344,Ndola,ZM,624579,2022,wikipedia
+909137,Lusaka,ZM,2204059,2022,wikipedia
+911148,Kitwe,ZM,661901,2022,wikipedia
+921772,Moroni,KM,85400,2025,wikidata
+921815,Mamoudzou,YT,71437,2018,wikidata
+922704,Lubumbashi,CD,1786397,2012,wikidata
+922741,Likasi,CD,635463,2015,wikipedia
+922773,Kolwezi,CD,572942,2015,wikipedia
+927967,Lilongwe,MW,1344144,2026,wikipedia
+931755,Blantyre,MW,800264,2018,wikipedia
+932183,Quthing,LS,27314,2016,wikipedia
+932505,Maseru,LS,330760,2016,wikipedia
+932614,Mafeteng,LS,39754,2016,wikipedia
+932698,Hlotse,LS,38558,2016,wikipedia
+932886,Butha-Buthe,LS,35108,2016,wikipedia
+933004,Tlokweng,BW,55517,2022,wikidata
+933088,Serowe,BW,47447,2011,wikipedia
+933305,Molepolole,BW,74674,2022,wikipedia
+933331,Mogoditshane,BW,88098,2022,wikidata
+933340,Mochudi,BW,50321,2022,wikipedia
+933366,Maun,BW,85293,2022,wikipedia
+933773,Gaborone,BW,246325,2022,wikipedia
+933778,Francistown,BW,103417,2022,wikipedia
+933945,Vacoas,MU,115289,2019,wikipedia
+934131,Quatre Bornes,MU,71076,2022,wikipedia
+934154,Port Louis,MU,140403,2022,wikipedia
+934570,Curepipe,MU,78618,2018,wikipedia
+934765,Beau Bassin-Rose Hill,MU,104610,2018,wikipedia
+934985,Mbabane,SZ,76218,2025,wikidata
+934995,Manzini,SZ,110508,2005,wikidata
+935214,Saint-Pierre,RE,86321,2025,wikidata
+935221,Saint-Paul,RE,109104,2025,wikidata
+935223,Saint-Louis,RE,55751,2025,wikidata
+935227,Saint-Joseph,RE,39309,2025,wikidata
+935264,Saint-Denis,RE,155197,2025,wikidata
+935267,Saint-Benoît,RE,40684,2025,wikidata
+935268,Saint-André,RE,59780,2025,wikidata
+935582,Le Tampon,RE,84577,2026,wikidata
+935691,La Possession,RE,37805,2025,wikidata
+953781,Soweto,ZA,1271628,2011,wikipedia
+964420,Gqeberha,ZA,967677,2020,wikipedia
+993800,Johannesburg,ZA,4803262,2022,wikipedia
+1007311,Durban,ZA,4239901,2022,wikipedia
+1033356,Nampula,MZ,743125,2017,wikipedia
+1039854,Matola,MZ,1153000,2019,wikipedia
+1040652,Maputo,MZ,1133200,2023,wikidata
+1052373,Beira,MZ,530604,2019,wikidata
+1070940,Antananarivo,MG,1274225,2018,wikipedia
+1138958,Kabul,AF,5333284,2025,wikipedia
+1164909,Sialkot,PK,911817,2023,wikipedia
+1166000,Sargodha,PK,975886,2023,wikipedia
+1166993,Rawalpindi,PK,3357612,2023,geonames
+1167528,Quetta,PK,1565546,2023,wikipedia
+1168197,Peshawar,PK,1905975,2023,wikipedia
+1169825,Multan,PK,2215381,2023,wikipedia
+1172451,Lahore,PK,13004135,2023,wikipedia
+1174872,Karachi,PK,18868021,2023,wikipedia
+1175892,Jhang Sadr,PK,606533,2023,wikipedia
+1176615,Islamabad,PK,1108872,2023,wikipedia
+1176734,Hyderabad,PK,1921275,2023,wikipedia
+1177662,Gujranwala,PK,2511118,2023,wikipedia
+1179400,Faisalabad,PK,3691999,2023,wikipedia
+1180281,Dera Ismail Khan,PK,763195,2023,wikipedia
+1183880,Bahawalpur,PK,903795,2023,wikipedia
+1185188,Rangpur,BD,708570,2022,wikipedia
+1185241,Dhaka,BD,10278882,2022,wikipedia
+1200109,Gazipur,BD,2677715,2022,wikipedia
+1205733,Chattogram,BD,3230507,2022,wikipedia
+1214520,Medan,ID,2486283,2024,wikipedia
+1220253,Istaravshan,TJ,273500,2020,wikipedia
+1220747,Bokhtar,TJ,126700,2022,wikidata
+1220855,Vahdat,TJ,42800,2019,wikidata
+1221194,Kŭlob,TJ,214700,2020,wikipedia
+1221874,Dushanbe,TJ,1228400,2024,wikipedia
+1233369,Negombo,LK,137952,2024,wikipedia
+1234569,Dehiwala-Mount Lavinia,LK,234559,2021,wikidata
+1234633,Moratuwa,LK,168280,2012,wikipedia
+1236854,Maharagama,LK,195355,2012,wikipedia
+1238992,Sri Jayewardenepura Kotte,LK,115826,2025,wikidata
+1241622,Kandy,LK,120087,2021,wikidata
+1242833,Jaffna,LK,88138,2012,wikipedia
+1248991,Colombo,LK,647557,2025,wikidata
+1252416,Thimphu,BT,114551,2017,wikipedia
+1252948,Warangal,IN,557802,2018,wikipedia
+1253102,Visakhapatnam,IN,2358412,2021,wikipedia
+1253133,Virār,IN,1221234,2011,wikipedia
+1253184,Vijayawada,IN,1048240,2011,wikidata
+1253405,Varanasi,IN,1212610,2011,wikipedia
+1254163,Thiruvananthapuram,IN,743691,2011,wikidata
+1254348,Tiruppur,IN,877778,2011,wikipedia
+1254361,Tirunelveli,IN,473637,2011,wikipedia
+1254388,Tiruchirappalli,IN,916857,2011,wikipedia
+1254661,Thāne,IN,1886941,2011,wikidata
+1255364,Surat,IN,5935000,2016,wikidata
+1255634,Srinagar,IN,1180570,2011,wikipedia
+1256436,Sholapur,IN,951118,2011,wikipedia
+1257416,Sāngli,IN,803596,2023,wikipedia
+1257629,Salem,IN,829267,2011,wikipedia
+1258526,Ranchi,IN,1073427,2011,wikipedia
+1258847,Rājkot,IN,2043000,2023,wikidata
+1258980,Raipur,IN,1519000,2026,wikipedia
+1259652,Pimpri,IN,1729320,2011,wikipedia
+1260086,Patna,IN,1684222,2011,wikipedia
+1261481,New Delhi,IN,249998,2011,wikipedia
+1261731,Nashik,IN,1486053,2011,wikipedia
+1261809,Narela,IN,809913,,wikipedia
+1262111,Najafgarh,IN,1365152,2011,wikipedia
+1262180,Nagpur,IN,3127000,2021,wikipedia
+1262321,Mysuru,IN,920550,2011,wikipedia
+1262801,Morādābād,IN,889810,2011,wikipedia
+1263214,Meerut,IN,1571434,2016,wikipedia
+1264521,Madurai,IN,1561129,2015,wikidata
+1264527,Chennai,IN,6599000,2024,wikidata
+1264728,Ludhiana,IN,1618879,2011,wikipedia
+1264733,Lucknow,IN,3382000,2017,wikidata
+1266049,Kota,IN,1001694,2011,wikipedia
+1268295,Kalyān,IN,1246381,2011,wikipedia
+1268782,Jalandhar,IN,868929,2011,wikipedia
+1268865,Jodhpur,IN,1509000,2025,wikipedia
+1269300,Jamshedpur,IN,1558000,2019,wikidata
+1269317,Jamnagar,IN,877000,2025,wikipedia
+1269515,Jaipur,IN,3046163,2011,wikipedia
+1269633,Jabalpur,IN,1055525,2011,wikipedia
+1269743,Indore,IN,1994397,2011,wikipedia
+1269843,Hyderabad,IN,9191000,2025,wikidata
+1269920,Hubballi,IN,943788,,wikipedia
+1270396,Howrah,IN,1077075,2011,wikipedia
+1270583,Gwalior,IN,1101981,2011,wikidata
+1270642,Gurugram,IN,876969,2011,wikipedia
+1270668,Guntur,IN,743354,2011,wikipedia
+1271308,Ghāziābād,IN,1729000,2011,wikipedia
+1271476,Guwahati,IN,1116267,2020,wikidata
+1271951,Faridabad,IN,1414050,2011,wikipedia
+1272979,Dhanbad,IN,1162472,2011,wikipedia
+1273294,Delhi,IN,21588000,2024,wikipedia
+1273780,Cuttack,IN,610189,2011,wikipedia
+1273865,Coimbatore,IN,1601438,2011,wikipedia
+1273874,Kochi,IN,677381,2020,wikidata
+1274746,Chandigarh,IN,1055450,2011,wikipedia
+1275004,Kolkata,IN,4496694,2011,wikidata
+1275339,Mumbai,IN,15414288,2018,wikidata
+1275665,Bikaner,IN,644406,2011,wikipedia
+1275817,Bhubaneswar,IN,837737,2011,wikipedia
+1275841,Bhopal,IN,1798218,2011,wikipedia
+1275901,Bhiwandi,IN,874067,2021,wikipedia
+1275971,Bhilai,IN,624700,2011,wikipedia
+1276032,Bhavnagar,IN,643382,2011,wikipedia
+1277013,Bareilly,IN,903668,2011,wikipedia
+1277333,Bengaluru,IN,12327000,2020,wikidata
+1278149,Aurangabad,IN,1175116,2011,wikipedia
+1278710,Amritsar,IN,1159227,2020,wikidata
+1278718,Amravati,IN,646801,2011,wikipedia
+1278994,Prayagraj,IN,1536218,2020,wikipedia
+1279017,Alīgarh,IN,874408,2011,wikipedia
+1279233,Ahmedabad,IN,7645000,2016,wikidata
+1279259,Agra,IN,1585704,2011,wikipedia
+1280737,Lhasa,CN,568927,2020,china-census-2020
+1282027,Male,MV,211908,2022,wikipedia
+1282898,Pokhara,NP,600051,2021,wikipedia
+1282931,Pātan,NP,299283,2021,wikipedia
+1283240,Kathmandu,NP,856767,2021,wikipedia
+1283581,Birgañj,NP,268273,2021,wikipedia
+1283613,Bharatpur,NP,369377,2021,wikidata
+1298824,Yangon,MM,5160512,2014,wikipedia
+1311874,Mandalay,MM,1225546,2014,wikidata
+1336135,Khulna,BD,719557,2022,wikipedia
+1349452,Savar,BD,384105,2022,wikipedia
+1486209,Yekaterinburg,RU,1468833,2018,wikidata
+1488754,Tyumen,RU,872077,2025,wikidata
+1496153,Omsk,RU,1101367,2025,wikidata
+1496747,Novosibirsk,RU,1637266,2025,wikidata
+1502026,Krasnoyarsk,RU,1092851,2021,wikidata
+1508291,Chelyabinsk,RU,1176770,2025,wikidata
+1510853,Barnaul,RU,621598,2025,wikidata
+1512569,Tashkent,UZ,3164030,2025,wikipedia
+1513157,Namangan,UZ,713500,2026,wikipedia
+1514588,Andijon,UZ,501131,2024,wikipedia
+1514879,Khujand,TJ,198700,2022,wikidata
+1514883,Qayroqqum,TJ,50200,2022,wikidata
+1514891,Konibodom,TJ,54400,2022,wikipedia
+1514896,Isfara,TJ,274000,2020,wikipedia
+1515029,Ulaangom,MN,39045,2024,wikipedia
+1518980,Shymkent,KZ,1274296,2025,wikipedia
+1526273,Astana,KZ,1700385,2026,wikipedia
+1526384,Almaty,KZ,2350000,2026,wikipedia
+1527004,Balykchy,KG,54132,2023,wikidata
+1527199,Tokmok,KG,76200,2024,wikipedia
+1527513,Uzgen,KG,62802,2021,wikipedia
+1527534,Osh,KG,375400,2025,wikidata
+1527592,Naryn,KG,41988,2023,wikipedia
+1528121,Karakol,KG,85588,2022,wikidata
+1528182,Kara-Balta,KG,61364,2026,wikidata
+1528249,Manas,KG,123239,2021,wikipedia
+1528675,Bishkek,KG,1120827,2025,wikipedia
+1529102,Ürümqi,CN,3842560,2020,china-census-2020
+1562798,Vinh,VN,580669,2025,wikipedia
+1566083,Ho Chi Minh City,VN,8993082,2019,geonames
+1566166,Thanh Hóa,VN,850000,2024,wikipedia
+1580240,Huế,VN,1578600,2024,wikipedia
+1581130,Hanoi,VN,8855946,2025,wikipedia
+1581298,Haiphong,VN,2124500,2024,wikidata
+1587923,Biên Hòa,VN,1272235,2022,wikipedia
+1609350,Bangkok,TH,5676648,2018,wikidata
+1622786,Makassar,ID,1485077,2025,wikipedia
+1624647,Tasikmalaya,ID,770839,2024,wikipedia
+1624917,Bandar Lampung,ID,1088200,2025,wikipedia
+1625084,Tangerang,ID,1927815,2024,wikipedia
+1625822,Surabaya,ID,3003860,2025,wikipedia
+1626801,Situbondo,ID,698375,2025,wikipedia
+1627549,Serang,ID,756141,2026,wikipedia
+1627896,Semarang,ID,1722421,2025,wikipedia
+1629001,Samarinda,ID,865306,2025,wikipedia
+1630789,Pontianak,ID,686019,2025,wikipedia
+1631761,Pekanbaru,ID,1192990,2025,wikipedia
+1633070,Palembang,ID,1829745,2025,wikipedia
+1633419,Padang,ID,965050,2025,wikipedia
+1636722,Malang,ID,891859,2025,wikipedia
+1642858,Jambi City,ID,642264,2025,wikipedia
+1642911,Jakarta,ID,11010514,2025,wikipedia
+1645457,Dili,TL,277488,2023,wikipedia
+1645524,Depok,ID,2167961,2025,wikipedia
+1645528,Denpasar,ID,670210,2024,wikipedia
+1648473,Bogor,ID,1078351,2024,wikipedia
+1649378,Bekasi,ID,2648272,2025,wikipedia
+1650213,Banjarmasin,ID,682360,2025,wikipedia
+1650357,Bandung,ID,2528163,2023,wikipedia
+1650527,Balikpapan,ID,757418,2024,wikipedia
+1651944,Vientiane,LA,840940,2023,wikipedia
+1652203,Xam Nua,LA,56900,2015,wikipedia
+1653316,Savannakhet,LA,125760,2018,wikipedia
+1654379,Pakse,LA,77900,2015,wikipedia
+1655199,Thakhèk,LA,90800,2015,wikipedia
+1655559,Luang Prabang,LA,53792,2012,wikidata
+1668341,Taipei,TW,2494813,2023,wikipedia
+1668355,Tainan,TW,1849762,2026,wikidata
+1668399,Taichung,TW,2868452,2026,wikidata
+1673820,Kaohsiung,TW,2707022,2026,wikipedia
+1679432,Zamboanga,PH,1018849,2024,wikidata
+1684308,Taguig,PH,1308085,2024,wikidata
+1692192,Quezon City,PH,3084270,2024,wikidata
+1701668,Manila,PH,1902590,2024,wikidata
+1707174,Las Piñas,PH,615549,2024,wikidata
+1713022,General Santos,PH,722059,2024,wikidata
+1715348,Davao,PH,1848947,2024,wikidata
+1717512,Cebu City,PH,965332,2024,wikidata
+1720151,Caloocan,PH,1712945,2024,wikidata
+1721080,Cagayan de Oro,PH,741617,2024,wikidata
+1730501,Antipolo,PH,913712,2024,wikidata
+1732752,Johor Bahru,MY,858118,2020,wikipedia
+1732903,Shah Alam,MY,740750,2017,wikipedia
+1734634,Ipoh,MY,759952,2020,wikipedia
+1735158,Petaling Jaya,MY,807879,2024,wikipedia
+1735161,Kuala Lumpur,MY,2075600,2024,wikipedia
+1783621,Zunyi,CN,1675245,2020,china-census-2020
+1783763,Zhuzhou,CN,1510148,2020,china-census-2020
+1783873,Zhumadian,CN,721670,2020,wikipedia
+1784055,Zhuanghe,CN,348028,2020,wikipedia
+1784285,Zhongwei,CN,249307,2020,china-census-2020
+1784642,Zhenjiang,CN,1123813,2020,china-census-2020
+1784658,Zhengzhou,CN,6461013,2020,china-census-2020
+1784841,Zhaotong,CN,352831,2020,wikipedia
+1784853,Zhaoqing,CN,1035810,2020,china-census-2020
+1784990,Zhanjiang,CN,1400709,2020,china-census-2020
+1785286,Zibo,CN,2750312,2020,china-census-2020
+1785294,Anyang,CN,1187772,2020,china-census-2020
+1785453,Zaozhuang,CN,1349883,2020,china-census-2020
+1785623,Kunshan,CN,1652159,2020,china-census-2020
+1785725,Yunfu,CN,380044,2020,china-census-2020
+1785781,Yulin,CN,1117800,2020,wikipedia
+1786112,Heyuan,CN,662950,2020,china-census-2020
+1786657,Yinchuan,CN,1662968,2020,china-census-2020
+1786746,Yichun,CN,598000,2020,wikipedia
+1786764,Yichang,CN,1284305,2020,china-census-2020
+1786770,Yibin,CN,1100737,2020,china-census-2020
+1787093,Yantai,CN,2311885,2020,china-census-2020
+1787227,Yangzhou,CN,2067254,2020,china-census-2020
+1787331,Zhangjiagang,CN,1055893,2020,china-census-2020
+1787351,Yangquan,CN,731228,2020,wikipedia
+1787746,Yancheng,CN,1353475,2020,china-census-2020
+1787858,Shangrao,CN,1342220,2020,china-census-2020
+1788450,Xinzhou,CN,302500,2020,wikipedia
+1788534,Xinyang,CN,1014843,2020,china-census-2020
+1788572,Xinxiang,CN,1271350,2020,china-census-2020
+1788852,Xining,CN,1677177,2020,china-census-2020
+1788927,Xingtai,CN,1480754,2020,china-census-2020
+1790353,Xianyang,CN,1192776,2020,china-census-2020
+1790437,Zhuhai,CN,2207090,2020,china-census-2020
+1790587,Xiangyang,CN,1686403,2020,china-census-2020
+1790630,Xi’an,CN,9392938,2020,china-census-2020
+1790645,Xiamen,CN,4617251,2020,china-census-2020
+1790842,Wuzhong,CN,400677,2020,china-census-2020
+1790923,Wuxi,CN,3956985,2020,china-census-2020
+1791121,Changde,CN,1100719,2020,china-census-2020
+1791236,Wuhu,CN,1598165,2020,china-census-2020
+1791247,Wuhan,CN,10494879,2020,china-census-2020
+1791388,Wenzhou,CN,2582017,2020,china-census-2020
+1791636,Weinan,CN,660000,2020,wikipedia
+1791673,Weihai,CN,1339645,2020,china-census-2020
+1791681,Weifang,CN,1998405,2020,china-census-2020
+1792260,Wafangdian,CN,330400,2020,wikipedia
+1792892,Tianshui,CN,1212791,2020,wikipedia
+1792947,Tianjin,CN,11052404,2020,china-census-2020
+1793346,Tangshan,CN,2549968,2020,china-census-2020
+1793505,Taizhou,CN,1348327,2020,china-census-2020
+1793511,Taiyuan,CN,4303673,2020,china-census-2020
+1793703,Taicang,CN,586830,2020,wikipedia
+1793724,Tai’an,CN,1416591,2020,china-census-2020
+1793771,Suqian,CN,1081559,2020,china-census-2020
+1793900,Suining,CN,658798,2020,wikipedia
+1794903,Shiyan,CN,1428629,2020,wikipedia
+1795270,Shijiazhuang,CN,5090440,2020,china-census-2020
+1795565,Shenzhen,CN,17444609,2020,china-census-2020
+1795855,Shaoxing,CN,2333080,2020,china-census-2020
+1795874,Shaoguan,CN,803375,2020,china-census-2020
+1795940,Shantou,CN,3838900,2020,china-census-2020
+1796134,Shangqiu,CN,1031123,2020,china-census-2020
+1796236,Shanghai,CN,21909814,2020,china-census-2020
+1796556,Sanya,CN,724854,2020,china-census-2020
+1796663,Sanming,CN,379701,2020,wikipedia
+1796669,Sanmenxia,CN,669307,2020,wikipedia
+1796823,Sanhe,CN,760107,2020,china-census-2020
+1797063,Rui’an,CN,1012731,2020,china-census-2020
+1797121,Jieyang,CN,1242906,2020,china-census-2020
+1797264,Quzhou,CN,244750,2020,china-census-2020
+1797353,Quanzhou,CN,1469157,2020,china-census-2020
+1797595,Qinhuangdao,CN,1520199,2020,china-census-2020
+1797658,Jinjiang,CN,1416151,2020,china-census-2020
+1797873,Huai'an,CN,1804611,2020,china-census-2020
+1797929,Qingdao,CN,6165279,2020,china-census-2020
+1797945,Qingyuan,CN,1197581,2020,china-census-2020
+1798449,Putian,CN,1539389,2020,china-census-2020
+1798654,Pingxiang,CN,177125,2020,china-census-2020
+1798827,Pingdingshan,CN,1045966,2020,china-census-2020
+1799397,Ningbo,CN,3731203,2020,china-census-2020
+1799629,Nanyang,CN,1407616,2020,china-census-2020
+1799722,Nantong,CN,2987600,2020,china-census-2020
+1799846,Nanping,CN,491287,2020,wikipedia
+1799869,Nanning,CN,4582703,2020,china-census-2020
+1799962,Nanjing,CN,7519814,2020,china-census-2020
+1800146,Nanchong,CN,1254455,2020,china-census-2020
+1800163,Nanchang,CN,3518975,2020,china-census-2020
+1800627,Mianyang,CN,1549499,2020,china-census-2020
+1800779,Meizhou,CN,694495,2020,china-census-2020
+1800829,Wuchuan,CN,388714,2020,china-census-2020
+1801180,Maoming,CN,1307802,2020,china-census-2020
+1801640,Luzhou,CN,1128479,2020,china-census-2020
+1801792,Luoyang,CN,2230661,2020,china-census-2020
+1802206,Lu’an,CN,1069940,2020,china-census-2020
+1802276,Longyan,CN,703524,2020,wikipedia
+1802940,Puning,CN,935668,2020,china-census-2020
+1803300,Liuzhou,CN,2204841,2020,china-census-2020
+1803318,Linyi,CN,2743843,2020,china-census-2020
+1803834,Liaocheng,CN,1020430,2020,china-census-2020
+1803936,Wuwei,CN,408000,2020,wikipedia
+1804120,Lianjiang,CN,443812,2020,china-census-2020
+1804153,Leshan,CN,987000,2020,wikipedia
+1804430,Lanzhou,CN,3012577,2020,china-census-2020
+1804540,Langfang,CN,886490,2020,china-census-2020
+1804591,Laiwu,CN,907839,2020,wikipedia
+1804651,Kunming,CN,5273144,2020,china-census-2020
+1804879,Kaifeng,CN,1193802,2020,china-census-2020
+1805179,Jiujiang,CN,1164268,2020,wikipedia
+1805518,Jining,CN,1700054,2020,china-census-2020
+1805528,Jinhua,CN,1040948,2020,china-census-2020
+1805753,Jinan,CN,5648162,2020,china-census-2020
+1805953,Jiaxing,CN,1188321,2020,china-census-2020
+1806097,Ningde,CN,343262,2020,wikipedia
+1806299,Jiangmen,CN,1795459,2020,china-census-2020
+1806408,Yangjiang,CN,859595,2020,china-census-2020
+1806445,Ji’an,CN,643399,2020,wikipedia
+1806535,Huzhou,CN,1083953,2020,china-census-2020
+1806602,Cixi,CN,1457510,2020,china-census-2020
+1806776,Huizhou,CN,2900113,2020,china-census-2020
+1807681,Huainan,CN,1255619,2020,china-census-2020
+1807700,Huaibei,CN,1142000,2020,wikipedia
+1808198,Heze,CN,1293767,2020,china-census-2020
+1808316,Heshan,CN,334432,2020,china-census-2020
+1808370,Hengyang,CN,1185130,2020,china-census-2020
+1808392,Hengshui,CN,885468,2020,china-census-2020
+1808722,Hefei,CN,5055978,2020,china-census-2020
+1808926,Hangzhou,CN,9236032,2020,china-census-2020
+1808956,Changzhi,CN,1047461,2020,china-census-2020
+1808963,Handan,CN,2095134,2020,china-census-2020
+1809078,Haikou,CN,2349239,2020,china-census-2020
+1809152,Guyuan,CN,267810,2020,china-census-2020
+1809461,Guiyang,CN,4021275,2020,china-census-2020
+1809498,Guilin,CN,1361244,2020,china-census-2020
+1809532,Guigang,CN,921440,2020,china-census-2020
+1809858,Guangzhou,CN,16096724,2020,china-census-2020
+1810638,Ganzhou,CN,1778132,2020,china-census-2020
+1810821,Fuzhou,CN,3723454,2020,china-census-2020
+1810845,Fuyang,CN,1191810,2020,china-census-2020
+1811103,Foshan,CN,9042509,2020,china-census-2020
+1812057,Xinyi,CN,418731,2020,china-census-2020
+1812101,Dongying,CN,998968,2020,wikipedia
+1812545,Dongguan,CN,9644871,2020,china-census-2020
+1812955,Dezhou,CN,986192,2020,wikipedia
+1813171,Zhangjiajie,CN,225700,2020,wikipedia
+1813206,Daye,CN,529170,2020,wikipedia
+1813325,Dazhou,CN,1135817,2020,china-census-2020
+1814087,Dalian,CN,4913879,2020,china-census-2020
+1814870,Yiwu,CN,1481384,2020,china-census-2020
+1814906,Chongqing,CN,9580819,2020,china-census-2020
+1815059,Chenzhou,CN,960000,2020,wikipedia
+1815251,Jiangyin,CN,1331352,2020,china-census-2020
+1815286,Chengdu,CN,13568357,2020,china-census-2020
+1815395,Chaozhou,CN,1254007,2020,china-census-2020
+1815456,Changzhou,CN,3187315,2020,china-census-2020
+1815463,Changzhi,CN,1047461,2020,china-census-2020
+1815577,Changsha,CN,5630256,2020,china-census-2020
+1816269,Baise,CN,337516,2020,china-census-2020
+1816336,Binzhou,CN,682717,2020,wikipedia
+1816440,Bengbu,CN,1077704,2020,china-census-2020
+1816670,Beijing,CN,18960744,2020,china-census-2020
+1816705,Beihai,CN,651091,2020,china-census-2020
+1816971,Baoding,CN,1940384,2020,china-census-2020
+1817993,Anqing,CN,804493,2020,wikipedia
+1819729,Hong Kong,HK,7498100,2023,wikipedia
+1820906,Bandar Seri Begawan,BN,72133,2025,wikipedia
+1821263,Taipa,MO,112051,2021,wikipedia
+1821274,Macau,MO,712651,2024,wikipedia
+1821292,Luhuan,MO,36384,,wikidata
+1821306,Phnom Penh,KH,2352851,2019,wikipedia
+1833747,Ulsan,KR,1098421,2026,wikipedia
+1835235,Daejeon,KR,1441203,2026,wikipedia
+1835329,Daegu,KR,2351461,2026,wikipedia
+1835553,Suwon,KR,1234582,2026,wikipedia
+1835848,Seoul,KR,9579449,2026,wikipedia
+1838524,Busan,KR,3285147,2026,wikipedia
+1838716,Bucheon-si,KR,772450,2024,wikipedia
+1841811,Gwangju,KR,1401235,2026,wikipedia
+1842485,Goyang-si,KR,1061752,2025,wikipedia
+1843564,Incheon,KR,3015482,2026,wikipedia
+1843847,Hwaseong-si,KR,1004079,2024,wikidata
+1845457,Jeonju,KR,638421,2026,wikipedia
+1845604,Cheongju-si,KR,852147,2026,wikipedia
+1845759,Cheonan,KR,658831,2024,wikipedia
+1846326,Changwon,KR,1008315,2026,wikipedia
+1846918,Ansan-si,KR,614772,2025,wikipedia
+1848354,Yokohama,JP,3759595,2023,wikipedia
+1850147,Tokyo,JP,14254039,2025,wikipedia
+1851717,Shizuoka,JP,677867,2023,wikipedia
+1853195,Sakai,JP,819965,2022,wikipedia
+1853909,Osaka,JP,2816247,2025,wikipedia
+1854383,Okayama,JP,700940,2023,wikipedia
+1855431,Niigata,JP,790646,2021,wikidata
+1856057,Nagoya,JP,2337864,2025,wikipedia
+1857910,Kyoto,JP,1431419,2026,wikipedia
+1858421,Kumamoto,JP,737543,2025,wikipedia
+1859171,Kobe,JP,1522188,2021,wikipedia
+1859307,Kitakyushu,JP,902358,2025,wikipedia
+1859642,Kawasaki,JP,1538262,2020,wikipedia
+1859730,Kawaguchi,JP,595011,2025,wikipedia
+1862415,Hiroshima,JP,1198021,2021,wikidata
+1863289,Hamamatsu,JP,780128,2023,wikipedia
+1863967,Fukuoka,JP,1603543,2021,wikipedia
+1871859,Pyongyang,KP,3180000,2024,wikidata
+1880252,Singapore,SG,6110200,2025,wikipedia
+1886760,Suzhou,CN,5892892,2020,china-census-2020
+1886762,Zhoushan,CN,882932,2020,wikipedia
+1927639,Yueyang,CN,1125448,2020,china-census-2020
+2013348,Vladivostok,RU,591628,2024,wikidata
+2022890,Khabarovsk,RU,615600,2025,wikidata
+2023469,Irkutsk,RU,605708,2025,wikidata
+2028462,Ulan Bator,MN,1796045,2025,wikipedia
+2029901,Nalayh,MN,42406,2023,wikidata
+2031405,Erdenet,MN,112520,2026,wikipedia
+2031964,Darhan,MN,87696,2022,wikipedia
+2032054,Choibalsan,MN,38537,2025,wikipedia
+2032533,Bayanhongor,MN,33147,2026,wikipedia
+2033196,Zhangjiakou,CN,1339384,2020,china-census-2020
+2034714,Siping,CN,485710,2020,china-census-2020
+2034786,Shuangyashan,CN,507257,2020,wikipedia
+2034937,Shenyang,CN,7026358,2020,china-census-2020
+2035265,Qiqihar,CN,1029522,2020,china-census-2020
+2035715,Mudanjiang,CN,930105,2020,wikipedia
+2036075,Lingyuan,CN,224000,2020,wikipedia
+2036113,Liaoyang,CN,793700,2020,wikipedia
+2036389,Jixi,CN,626019,2020,china-census-2020
+2036427,Jinzhou,CN,1021478,2020,china-census-2020
+2036502,Jilin,CN,1509292,2020,china-census-2020
+2036581,Jiamusi,CN,698557,2020,china-census-2020
+2036662,Huludao,CN,724800,2020,wikipedia
+2036892,Hohhot,CN,2373399,2020,china-census-2020
+2036986,Hegang,CN,514826,2020,china-census-2020
+2037013,Harbin,CN,5242897,2020,china-census-2020
+2037346,Fuxin,CN,759100,2020,wikipedia
+2037355,Fushun,CN,1228890,2020,china-census-2020
+2037799,Datong,CN,1809505,2020,china-census-2020
+2037860,Daqing,CN,1604027,2020,china-census-2020
+2037886,Dandong,CN,659400,2020,wikipedia
+2038087,Chengde,CN,146317,2020,china-census-2020
+2038180,Changchun,CN,4557356,2020,china-census-2020
+2038300,Benxi,CN,1176490,2020,wikipedia
+2038432,Baotou,CN,2104114,2020,china-census-2020
+2038632,Anshan,CN,1480332,2020,china-census-2020
+2063523,Perth,AU,2043762,2021,wikidata
+2078025,Adelaide,AU,1387290,2021,wikidata
+2081986,Palikir,FM,6964,2024,wikipedia
+2088122,Port Moresby,PG,756754,2024,wikipedia
+2092740,Lae,PG,104000,2023,wikipedia
+2100633,Arawa,PG,38200,2013,wikidata
+2108502,Honiara,SB,129569,2019,wikipedia
+2110257,Tarawa,KI,70090,2020,wikidata
+2110394,Funafuti,TV,6602,2022,wikipedia
+2111149,Sendai,JP,1098335,2023,wikipedia
+2113015,Chiba,JP,985059,2024,wikipedia
+2113779,Majuro,MH,23156,2021,wikipedia
+2128295,Sapporo,JP,2066420,2026,wikipedia
+2135171,Port-Vila,VU,49034,2020,wikipedia
+2139521,Nouméa,NC,96082,2019,wikidata
+2147714,Sydney,AU,5450496,2023,wikidata
+2158177,Melbourne,AU,5350705,2024,wikidata
+2165087,Gold Coast,AU,607665,2021,wikidata
+2172517,Canberra,AU,473855,2024,wikidata
+2174003,Brisbane,AU,2706966,2023,wikidata
+2179537,Wellington,NZ,216200,2023,wikidata
+2193733,Auckland,NZ,1470100,2020,wikidata
+2198148,Suva,FJ,93874,2017,wikipedia
+2204506,Lautoka,FJ,71573,2017,wikipedia
+2210247,Tripoli,LY,1183000,2023,wikipedia
+2220957,Yaoundé,CM,3762900,2025,wikipedia
+2232593,Douala,CM,3816500,2025,wikipedia
+2236500,Viana,AO,865863,2024,wikipedia
+2239888,Maianga,AO,727681,2024,wikidata
+2240449,Luanda,AO,2487444,2018,wikidata
+2244322,Touba,SN,1120824,2023,wikipedia
+2246678,Pikine,SN,1170791,2015,wikipedia
+2253354,Dakar,SN,1278469,2023,wikipedia
+2255414,Pointe-Noire,CG,1420612,2023,wikipedia
+2260535,Brazzaville,CG,2138236,2023,wikipedia
+2262963,Setúbal,PT,141266,2025,wikidata
+2267057,Lisbon,PT,658236,2025,wikipedia
+2267095,Leiria,PT,145861,2025,wikidata
+2267827,Funchal,PT,113443,2025,wikidata
+2271772,Amadora,PT,205517,2025,wikidata
+2274895,Monrovia,LR,1761032,2022,wikidata
+2279755,Yamoussoukro,CI,422072,2021,wikipedia
+2290956,Bouaké,CI,832371,2021,wikipedia
+2293521,Abobo,CI,1340083,2021,wikipedia
+2293538,Abidjan,CI,6321017,2021,wikipedia
+2298890,Kumasi,GH,3903480,2024,wikidata
+2306104,Accra,GH,1782150,2021,wikidata
+2309527,Malabo,GQ,297000,2018,wikipedia
+2310046,Bata,GQ,309345,2015,wikipedia
+2314302,Kinshasa,CD,18552800,2021,wikipedia
+2317765,Zaria,NG,766007,2023,wikipedia
+2322911,Sokoto,NG,790000,,wikipedia
+2324774,Port Harcourt,NG,1865000,,wikipedia
+2326016,Onitsha,NG,1767000,2022,wikipedia
+2331447,Maiduguri,NG,791200,2022,wikipedia
+2332459,Lagos,NG,17803700,2025,wikipedia
+2335204,Kano,NG,4103000,2022,wikipedia
+2335727,Kaduna,NG,760084,2006,wikipedia
+2335953,Jos,NG,821618,2020,wikidata
+2337639,Ilorin,NG,1173900,2022,wikipedia
+2339354,Ibadan,NG,3861000,2025,wikipedia
+2343279,Enugu,NG,876000,2022,wikipedia
+2347283,Benin City,NG,1770251,2026,wikipedia
+2347470,Bauchi,NG,881600,2022,wikipedia
+2350841,Akure,NG,570500,2011,wikipedia
+2351943,Agege,NG,683600,2022,wikipedia
+2352778,Abuja,NG,2057985,2026,wikipedia
+2352947,Abeokuta,NG,735000,2020,wikidata
+2353151,Aba,NG,1160000,2022,wikidata
+2357048,Ouagadougou,BF,2415266,2019,wikipedia
+2362344,Bobo-Dioulasso,BF,1129000,2023,wikipedia
+2365267,Lomé,TG,2188376,2023,wikidata
+2372532,Gabú,GW,37525,2010,wikipedia
+2374775,Bissau,GW,492004,2015,wikipedia
+2375254,Bafatá,GW,34760,2010,wikipedia
+2377450,Nouakchott,MR,1446761,2023,wikipedia
+2387495,Carnot,CF,54551,2012,wikipedia
+2388036,Bossangoa,CF,38451,2012,wikipedia
+2388873,Bimbo,CF,267859,2013,wikipedia
+2389086,Berbérati,CF,105155,2012,wikipedia
+2389853,Bangui,CF,812407,2021,wikipedia
+2392087,Porto-Novo,BJ,234168,2025,wikidata
+2392204,Parakou,BJ,206667,2012,wikipedia
+2394092,Godomè,BJ,253262,2013,wikipedia
+2394427,Ekpé,BJ,75313,2013,wikipedia
+2394819,Cotonou,BJ,780000,2025,wikidata
+2395914,Abomey-Calavi,BJ,655965,2013,wikipedia
+2395915,Abomey,BJ,90195,2012,wikipedia
+2396518,Port-Gentil,GA,136462,2013,wikipedia
+2396646,Oyem,GA,60685,2013,wikipedia
+2396657,Owendo,GA,79300,2013,wikipedia
+2397169,Ntoum,GA,51954,2013,wikipedia
+2398073,Mouila,GA,36061,2013,wikidata
+2398269,Moanda,GA,59154,2013,wikidata
+2399697,Libreville,GA,899000,2025,wikidata
+2399888,Lambaréné,GA,38775,2013,wikipedia
+2400555,Franceville,GA,110568,2013,wikipedia
+2403094,Waterloo,SL,55000,2015,wikipedia
+2404433,Port Loko,SL,44900,2016,wikipedia
+2406407,Makeni,SL,85116,2021,wikipedia
+2407656,Koidu,SL,128030,2015,wikipedia
+2407790,Kenema,SL,255110,2021,wikipedia
+2409306,Freetown,SL,1347559,2024,wikipedia
+2410048,Bo,SL,233684,2017,wikipedia
+2410763,São Tomé,ST,71868,2015,wikipedia
+2411989,Serekunda,GM,382096,,wikipedia
+2413515,Farafenni,GM,36000,,wikidata
+2413753,Brikama,GM,77700,2021,wikipedia
+2413876,Banjul,GM,31301,2013,wikipedia
+2413920,Bakau,GM,43098,2013,wikipedia
+2422465,Conakry,GN,3407327,2025,wikipedia
+2427123,N'Djamena,TD,1697201,,wikipedia
+2440485,Niamey,NE,1496260,2024,wikidata
+2460596,Bamako,ML,4227569,2023,wikidata
+2462881,Laayoune,EH,262791,2024,wikipedia
+2463029,Boujdour,EH,57360,2024,wikidata
+2463447,Dakhla,EH,161723,2024,wikipedia
+2464470,Tunis,TN,604599,2024,wikipedia
+2464915,Sousse,TN,314071,2022,wikipedia
+2464960,Sukrah,TN,159862,2024,wikipedia
+2467454,Sfax,TN,341999,2022,wikipedia
+2472706,Bizerte,TN,162053,2022,wikipedia
+2473449,Kairouan,TN,210313,2022,wikipedia
+2485926,Oran,DZ,803329,2024,wikipedia
+2507480,Algiers,DZ,3004000,,wikipedia
+2509954,Valencia,ES,849682,2026,wikipedia
+2510911,Sevilla,ES,684025,2024,wikidata
+2523920,Palermo,IT,626273,2026,wikipedia
+2530335,Tangier,MA,1275428,2024,wikipedia
+2537763,Salé,MA,945101,2024,wikidata
+2538475,Rabat,MA,515619,2024,wikipedia
+2542997,Marrakesh,MA,1002697,2024,wikidata
+2548885,Fes,MA,1256172,2024,wikipedia
+2553604,Casablanca,MA,3218036,2024,wikipedia
+2561668,Agadir,MA,504768,2024,wikipedia
+2562305,Valletta,MT,5226,2024,wikipedia
+2591957,Camama,AO,667094,2024,wikidata
+2615876,Odense,DK,187558,2026,wikipedia
+2618425,Copenhagen,DK,671714,2026,wikipedia
+2621942,Frederiksberg,DK,105840,2025,wikidata
+2624652,Århus,DK,290598,2023,wikidata
+2624886,Aalborg,DK,121878,2025,wikidata
+2643743,London,GB,8799728,2021,wikidata
+2648579,Glasgow,GB,635640,2020,wikidata
+2655603,Birmingham,GB,1137100,2017,wikidata
+2657896,Zürich,CH,452421,2025,wikidata
+2657970,Winterthur,CH,120741,2025,wikipedia
+2659811,Luzern,CH,86699,2025,wikidata
+2659836,Lugano,CH,63691,2025,wikipedia
+2659994,Lausanne,CH,145596,2025,wikipedia
+2660646,Geneva,CH,211152,2025,wikipedia
+2661552,Bern,CH,138562,2025,wikipedia
+2661604,Basel,CH,180097,2025,wikipedia
+2673730,Stockholm,SE,1000962,2026,wikipedia
+2711537,Gothenburg,SE,612231,2025,wikipedia
+2732265,Viseu,PT,109166,2025,wikidata
+2735943,Porto,PT,273476,2025,wikipedia
+2740637,Coimbra,PT,156359,2025,wikidata
+2742032,Braga,PT,212635,2025,wikipedia
+2745912,Utrecht,NL,378140,2026,wikipedia
+2746301,Tilburg,NL,227707,2023,wikidata
+2747373,The Hague,NL,549163,2021,wikipedia
+2747891,Rotterdam,NL,673804,2026,wikipedia
+2750053,Nijmegen,NL,177359,2021,wikidata
+2755251,Groningen,NL,244807,2025,wikipedia
+2756253,Eindhoven,NL,243730,2023,wikidata
+2758401,Breda,NL,188078,2024,wikidata
+2759794,Amsterdam,NL,946447,2026,wikipedia
+2761369,Vienna,AT,2028499,2025,wikipedia
+2800866,Brussels,BE,1255795,2025,wikidata
+2825297,Stuttgart,DE,609365,2025,wikidata
+2867714,Munich,DE,1505036,2025,wikidata
+2886242,Köln,DE,1025523,2025,wikidata
+2911298,Hamburg,DE,1869473,2025,wikidata
+2925533,Frankfurt am Main,DE,760656,2025,wikidata
+2934246,Düsseldorf,DE,619444,2025,wikidata
+2950159,Berlin,DE,3700577,2025,wikipedia
+2960316,Luxembourg,LU,137678,2026,wikidata
+2960596,Esch-sur-Alzette,LU,38275,2026,wikidata
+2961284,Tallaght,IE,81022,2022,wikipedia
+2962943,Limerick,IE,102287,2022,wikipedia
+2964180,Galway,IE,85910,2022,wikipedia
+2964574,Dublin,IE,592713,2022,wikipedia
+2965140,Cork,IE,224004,2022,wikipedia
+2988507,Paris,FR,2089752,2025,wikidata
+2993458,Monaco,MC,38857,2025,wikidata
+2995469,Marseille,FR,891244,2025,wikidata
+3041563,Andorra la Vella,AD,24042,2023,wikidata
+3042030,Vaduz,LI,5696,2019,wikipedia
+3054643,Budapest,HU,1675777,2026,wikipedia
+3056508,Žilina,SK,79873,2025,wikidata
+3057124,Trnava,SK,63184,2025,wikidata
+3057140,Trenčín,SK,54104,2025,wikidata
+3058213,Petržalka,SK,112118,2025,wikidata
+3058531,Nitra,SK,75301,2025,wikidata
+3060972,Bratislava,SK,480902,2025,wikidata
+3061186,Banská Bystrica,SK,73054,2025,wikidata
+3067696,Prague,CZ,1407084,2026,wikipedia
+3081368,Wrocław,PL,672545,2025,wikipedia
+3093133,Łódź,PL,639890,2025,wikipedia
+3094802,Kraków,PL,816614,2025,wikipedia
+3104324,Zaragoza,ES,708611,2026,wikipedia
+3117735,Madrid,ES,3486621,2026,wikidata
+3128760,Barcelona,ES,1717247,2026,wikipedia
+3133880,Trondheim,NO,218460,2026,wikipedia
+3137115,Stavanger,NO,151669,2026,wikidata
+3143244,Oslo,NO,724290,2025,wikipedia
+3161732,Bergen,NO,294029,2024,wikipedia
+3165524,Turin,IT,855654,2026,wikipedia
+3169070,Rome,IT,2745062,2026,wikipedia
+3172394,Naples,IT,905050,2026,wikipedia
+3173435,Milan,IT,1362863,2026,wikipedia
+3183719,Vlorë,AL,66320,2023,wikidata
+3183875,Tirana,AL,389323,2023,wikidata
+3184081,Shkodër,AL,61633,2023,wikidata
+3185672,Fier,AL,52926,2023,wikidata
+3185728,Durrës,AL,101728,2023,wikidata
+3186573,Zenica,BA,110663,2013,wikipedia
+3186886,Zagreb,HR,767131,2021,wikipedia
+3186952,Zadar,HR,70779,2021,wikipedia
+3188582,Tuzla,BA,110979,2018,wikipedia
+3190261,Split,HR,160577,2021,wikipedia
+3190586,Slavonski Brod,HR,49891,2021,wikipedia
+3190966,Sesvete,HR,70800,2021,wikipedia
+3191281,Sarajevo,BA,275524,2013,wikipedia
+3191648,Rijeka,HR,107964,2021,wikipedia
+3192224,Pula,HR,52220,2021,wikipedia
+3193044,Podgorica,ME,172139,2023,wikipedia
+3193935,Osijek,HR,96313,2021,wikipedia
+3194494,Nikšić,ME,58212,2023,wikidata
+3194828,Mostar,BA,105448,2003,wikidata
+3195506,Maribor,SI,97522,2025,wikipedia
+3196079,Lukavac,BA,44520,2013,wikipedia
+3196359,Ljubljana,SI,304079,2026,wikipedia
+3197378,Kranj,SI,37605,2022,wikidata
+3199145,Ilidža,BA,66730,2013,wikipedia
+3202781,Celje,SI,38059,2025,wikipedia
+3203099,Bugojno,BA,54531,2013,wikipedia
+3204222,Bihać,BA,56261,2013,wikipedia
+3204541,Banja Luka,BA,185042,2013,wikipedia
+3345300,Karlovac,HR,49377,2021,wikipedia
+3347762,Lubango,AO,890384,2024,wikipedia
+3352136,Windhoek,NA,486186,2023,wikipedia
+3352844,Swakopmund,NA,75921,2023,wikipedia
+3353383,Rundu,NA,118632,2023,wikipedia
+3353540,Rehoboth,NA,40788,2023,wikipedia
+3353811,Otjiwarongo,NA,49022,2023,wikipedia
+3354021,Oshakati,NA,58656,2023,wikipedia
+3359638,Walvis Bay,NA,102704,2023,wikipedia
+3369157,Cape Town,ZA,3776313,2021,wikidata
+3374036,Bridgetown,BB,98511,2025,wikidata
+3374333,Praia,CV,141219,2021,wikipedia
+3374462,Mindelo,CV,70468,2010,wikipedia
+3377408,Linden,GY,33183,2022,wikipedia
+3378644,Georgetown,GY,235017,2024,wikidata
+3382160,Cayenne,GF,61329,2025,wikidata
+3383330,Paramaribo,SR,237426,2026,wikipedia
+3386496,Teresina,BR,917154,2026,wikipedia
+3388368,São Luís,BR,1089215,2025,wikipedia
+3390760,Recife,BR,1588376,2025,wikipedia
+3394023,Natal,BR,784249,2025,wikipedia
+3395981,Maceió,BR,994952,2025,wikipedia
+3397277,João Pessoa,BR,906093,2026,wikipedia
+3399415,Fortaleza,BR,2578483,2025,wikipedia
+3405870,Belém,BR,1397315,2025,wikipedia
+3413829,Reykjavík,IS,138753,2026,wikipedia
+3415212,Kópavogur,IS,40286,2026,wikipedia
+3416706,Hafnarfjörður,IS,32398,2026,wikidata
+3435910,Buenos Aires,AR,3121707,2022,wikipedia
+3437056,San Lorenzo,PY,225395,2022,wikidata
+3437863,Lambaré,PY,127150,2022,wikipedia
+3439101,Ciudad del Este,PY,350000,2024,wikidata
+3439214,Capiatá,PY,236999,2022,wikipedia
+3439389,Asunción,PY,462241,2022,wikipedia
+3441575,Montevideo,UY,1287452,2023,wikipedia
+3445831,Uberlândia,BR,761835,2025,wikidata
+3447399,Sorocaba,BR,762172,2025,wikipedia
+3448439,São Paulo,BR,11904961,2025,wikipedia
+3448636,São José dos Campos,BR,727078,2025,wikipedia
+3449344,São Bernardo do Campo,BR,841154,2025,wikidata
+3449701,Santo André,BR,782048,2025,wikidata
+3450554,Salvador,BR,2564204,2025,wikipedia
+3451190,Rio de Janeiro,BR,6730729,2025,wikipedia
+3451328,Ribeirão Preto,BR,731639,2025,wikidata
+3452925,Porto Alegre,BR,1388794,2025,wikipedia
+3456160,Nova Iguaçu,BR,843220,2025,wikidata
+3459712,Joinville,BR,664500,2025,wikipedia
+3461786,Guarulhos,BR,1349100,2025,wikidata
+3462377,Goiânia,BR,1503256,2025,wikipedia
+3463478,Feira de Santana,BR,660806,2025,wikidata
+3464374,Duque de Caxias,BR,866225,2025,wikidata
+3464975,Curitiba,BR,1830795,2025,wikipedia
+3465038,Cuiabá,BR,691875,2025,wikipedia
+3465624,Contagem,BR,651718,2025,wikipedia
+3467747,Campo Grande,BR,970843,2026,wikipedia
+3467865,Campinas,BR,1187974,2025,wikipedia
+3469058,Brasília,BR,2996899,2025,wikipedia
+3470127,Belo Horizonte,BR,2415872,2025,wikipedia
+3471872,Aracaju,BR,630932,2025,wikipedia
+3488465,Spanish Town,JM,145018,2021,wikipedia
+3488981,Portmore,JM,156468,2011,wikipedia
+3489460,Montego Bay,JM,123994,2015,wikidata
+3489854,Kingston,JM,937700,2025,wikidata
+3492908,Santo Domingo,DO,2201941,2025,wikidata
+3492914,Santiago de los Caballeros,DO,1343423,2021,wikidata
+3513090,Willemstad,CW,136660,2011,wikipedia
+3514783,Veracruz,MX,537952,2020,wikipedia
+3515001,Tuxtla,MX,604147,2020,wikipedia
+3515431,Tlalnepantla,MX,658907,2020,wikidata
+3521081,Puebla,MX,1692181,2020,geonames
+3522790,Naucalpan de Juárez,MX,776220,2020,wikidata
+3523349,Mérida,MX,921771,2020,wikipedia
+3526683,Iztapalapa,MX,1835486,2020,wikipedia
+3529612,Ecatepec de Morelos,MX,1643623,2020,wikidata
+3530139,Coyoacán,MX,614447,2020,wikipedia
+3530589,Ciudad Nezahualcoyotl,MX,1077208,2020,wikipedia
+3530597,Mexico City,MX,9209944,2020,wikipedia
+3531673,Cancún,MX,888797,2020,wikipedia
+3533462,Acapulco de Juárez,MX,649845,2026,wikipedia
+3553478,Havana,CU,2137847,2022,wikipedia
+3570428,Le Lamentin,MQ,40203,2025,wikidata
+3570675,Fort-de-France,MQ,76776,2025,wikidata
+3571824,Nassau,BS,227940,2025,wikidata
+3571971,Lucaya,BS,46525,2023,wikipedia
+3573738,San Fernando,TT,48838,2011,wikipedia
+3573890,Port of Spain,TT,49031,2025,wikidata
+3574810,Chaguanas,TT,83489,2011,wikipedia
+3575051,Arima,TT,33606,2011,wikipedia
+3575551,Basseterre,KN,12920,2025,wikidata
+3575635,Roseau,DM,16571,2025,wikidata
+3576022,Saint John’s,AG,21394,2025,wikidata
+3576812,Castries,LC,20000,2025,wikidata
+3577887,Kingstown,VC,24518,2025,wikidata
+3578959,Les Abymes,GP,52166,2025,wikidata
+3579767,Baie-Mahault,GP,30663,2025,wikidata
+3579925,Saint George's,GD,33734,2012,wikipedia
+3582672,Belmopan,BZ,27870,2024,wikipedia
+3582677,Belize City,BZ,75592,2025,wikipedia
+3583096,Soyapango,SV,230255,2024,wikidata
+3583102,Sonsonate,SV,72233,2024,wikipedia
+3583334,Santa Ana,SV,250760,2024,wikipedia
+3583361,San Salvador,SV,525990,2024,wikipedia
+3583446,San Miguel,SV,232887,2024,wikipedia
+3584257,Santa Tecla,SV,127393,2026,wikipedia
+3584399,Mejicanos,SV,136641,2024,wikidata
+3586814,Delgado,SV,106367,2024,wikidata
+3587345,Apopa,SV,129083,2024,wikidata
+3587902,Villa Nueva,GT,492480,2023,wikidata
+3587923,Villa Canales,GT,167779,2022,wikidata
+3590979,Quetzaltenango,GT,207620,2023,wikidata
+3592519,Mixco,GT,527828,2023,wikidata
+3595069,Jutiapa,GT,168787,2023,wikipedia
+3595237,Jalapa,GT,195321,2023,wikipedia
+3595803,Escuintla,GT,170280,2022,wikidata
+3598119,Cobán,GT,237572,2023,wikipedia
+3598132,Guatemala City,GT,994938,2025,wikidata
+3600949,Tegucigalpa,HN,850848,2025,wikidata
+3601311,Siguatepeque,HN,127468,2023,wikipedia
+3601782,San Pedro Sula,HN,834883,2023,wikipedia
+3608248,La Ceiba,HN,232696,2023,wikipedia
+3612907,Danlí,HN,233789,2023,wikipedia
+3613974,Catacamas,HN,140548,2023,wikipedia
+3617697,Mateare,NI,70484,2024,wikidata
+3617708,Matagalpa,NI,169540,2022,wikipedia
+3617723,Masaya,NI,191574,2022,wikipedia
+3617763,Managua,NI,973087,2025,wikidata
+3618030,León,NI,216108,2024,wikidata
+3618929,Jinotega,NI,56910,2022,wikipedia
+3619136,Granada,NI,136157,2024,wikidata
+3619194,Estelí,NI,132756,2024,wikidata
+3620381,Chinandega,NI,138246,2024,wikidata
+3621505,San Vicente,CR,29397,2022,wikidata
+3621849,San José,CR,335007,2025,wikidata
+3621889,San Isidro,CR,45324,2022,wikidata
+3622247,Limón,CR,71514,2022,wikidata
+3622547,Paraíso,CR,25295,2022,wikidata
+3623076,Liberia,CR,65922,2022,wikidata
+3623977,Curridabat,CR,30574,2022,wikidata
+3624955,Alajuela,CR,44374,2022,wikidata
+3625549,Valencia,VE,1619470,2021,wikipedia
+3632998,Maracay,VE,464700,2019,wikipedia
+3633009,Maracaibo,VE,1752602,2019,wikipedia
+3645528,Ciudad Guayana,VE,978202,2022,wikipedia
+3646738,Caracas,VE,3242000,2022,wikipedia
+3648522,Barquisimeto,VE,1240714,2022,wikipedia
+3648559,Barcelona,VE,550122,2023,wikidata
+3652462,Quito,EC,1763275,2022,wikipedia
+3657509,Guayaquil,EC,2650288,2022,wikipedia
+3658666,Cuenca,EC,596101,2022,wikipedia
+3663517,Manaus,BR,2303732,2025,wikipedia
+3667905,Soacha,CO,895878,2026,wikipedia
+3674962,Medellín,CO,2427129,2020,wikipedia
+3687238,Cartagena,CO,1010995,2026,wikidata
+3687925,Cali,CO,2234400,2023,wikipedia
+3688689,Bogotá,CO,8034649,2024,wikidata
+3689147,Barranquilla,CO,1327209,2023,wikipedia
+3691175,Trujillo,PE,1148668,2022,wikidata
+3693528,Piura,PE,630244,2020,wikipedia
+3698350,Chiclayo,PE,609400,2022,wikipedia
+3703443,Panama City,PA,1086990,2023,wikipedia
+3711668,David,PA,76863,2023,wikipedia
+3712076,Colón,PA,78000,2016,wikipedia
+3718426,Port-au-Prince,HT,1200000,2022,wikipedia
+3778045,Maturín,VE,753254,2023,wikidata
+3838583,Rosario,AR,1037710,2022,wikidata
+3860259,Córdoba,AR,1505250,2022,wikipedia
+3871336,Santiago,CL,6269384,2017,wikipedia
+3903987,Sucre,BO,296125,2024,wikipedia
+3904906,Santa Cruz de la Sierra,BO,1610982,2024,wikipedia
+3911925,La Paz,BO,755732,2024,wikipedia
+3919968,Cochabamba,BO,632013,2012,wikidata
+3936456,Lima,PE,9600000,2025,wikipedia
+3946083,Callao,PE,1094209,2025,wikipedia
+3947322,Arequipa,PE,1195700,2025,wikipedia
+3979770,Zapopan,MX,1476491,2020,wikipedia
+3981254,Torreón,MX,690193,2020,wikidata
+3981461,Tlaquepaque,MX,650123,2020,wikipedia
+3981609,Tijuana,MX,1810645,2020,wikipedia
+3985606,San Luis Potosí,MX,845941,2020,wikidata
+3988086,Saltillo,MX,879958,2020,wikipedia
+3991164,Santiago de Querétaro,MX,794789,2020,wikipedia
+3995402,Morelia,MX,797773,2021,wikipedia
+3995465,Monterrey,MX,1142952,2020,wikipedia
+3996069,Mexicali,MX,854186,2020,wikipedia
+3998655,León de los Aldama,MX,1827805,2026,wikipedia
+4004898,Hermosillo,MX,855563,2020,wikidata
+4005492,Guadalupe,MX,643143,2020,wikipedia
+4005539,Guadalajara,MX,1385629,2020,wikipedia
+4012176,Culiacán,MX,900192,2026,wikipedia
+4013708,Ciudad Juárez,MX,1512450,2020,wikipedia
+4014338,Chihuahua,MX,925762,2020,wikipedia
+4032402,Nuku‘alofa,TO,27600,2022,wikipedia
+4035413,Apia,WS,35974,2021,wikipedia
+4140963,Washington,US,690772,2026,wikipedia
+4160021,Jacksonville,US,1017689,2025,wikipedia
+4259418,Indianapolis,US,901116,2025,wikipedia
+4299276,Louisville,US,641962,2025,wikipedia
+4460243,Charlotte,US,964784,2025,wikidata
+4509177,Columbus,US,938396,2025,wikipedia
+4544349,Oklahoma City,US,719849,2025,wikipedia
+4560349,Philadelphia,US,1574281,2025,wikipedia
+4562635,Arecibo,PR,85539,2025,wikipedia
+4562831,Bayamón,PR,180562,2025,wikipedia
+4563008,Caguas,PR,124161,2025,wikipedia
+4563243,Carolina,PR,149874,2025,wikipedia
+4565119,Guaynabo,PR,89055,2025,wikipedia
+4566385,Mayagüez,PR,68905,2025,wikipedia
+4566880,Ponce,PR,128384,2025,wikipedia
+4568127,San Juan,PR,329737,2025,wikipedia
+4568451,Trujillo Alto,PR,75243,2020,wikipedia
+4641239,Memphis,US,610919,2024,wikipedia
+4644585,Nashville,US,721074,2025,wikipedia
+4671654,Austin,US,1002632,2025,wikipedia
+4684888,Dallas,US,1329491,2025,wikipedia
+4691930,Fort Worth,US,1028117,2025,wikipedia
+4699066,Houston,US,2397315,2025,wikipedia
+4726206,San Antonio,US,1548422,2025,wikipedia
+4796512,Saint Croix,VI,41004,2020,wikidata
+4887398,Chicago,US,2731585,2025,wikipedia
+4930956,Boston,US,672973,2025,wikipedia
+4990729,Detroit,US,649095,2025,wikipedia
+5110266,The Bronx,US,1406332,2025,wikipedia
+5110302,Brooklyn,US,2653963,2025,wikipedia
+5125771,Manhattan,US,1664862,2025,wikipedia
+5128581,New York City,US,8584629,2025,wikipedia
+5133273,Queens,US,2358182,2025,wikipedia
+5308655,Phoenix,US,1665481,2025,wikipedia
+5368361,Los Angeles,US,3869089,2025,wikipedia
+5391811,San Diego,US,1406106,2025,wikipedia
+5391959,San Francisco,US,826079,2025,wikipedia
+5392171,San Jose,US,1000536,2026,wikidata
+5419384,Denver,US,740613,2025,wikipedia
+5506956,Las Vegas,US,679817,2025,wikipedia
+5520993,El Paso,US,678815,2020,wikipedia
+5746545,Portland,US,635109,2025,wikipedia
+5809844,Seattle,US,784777,2025,wikipedia
+5907364,Brampton,CA,656480,2021,wikipedia
+5913490,Calgary,CA,1306784,2021,wikipedia
+5946768,Edmonton,CA,1238295,2025,wikipedia
+6075357,Mississauga,CA,717961,2021,wikipedia
+6077243,Montréal,CA,1895211,2024,wikidata
+6094817,Ottawa,CA,1017449,2021,wikipedia
+6167865,Toronto,CA,3271830,2025,wikipedia
+6173331,Vancouver,CA,662248,2021,wikipedia
+6183235,Winnipeg,CA,850260,2025,wikipedia
+6295587,Batam,ID,1296960,2025,wikipedia
+6317344,Jaboatão dos Guararapes,BR,684293,2025,wikipedia
+6611854,Nay Pyi Taw,MM,1160242,2014,wikidata
+6691831,Vatican City,VA,882,2024,wikipedia
+6940394,Saitama,JP,1324854,2021,wikipedia
+6986104,Zhongshan,CN,3841873,2020,china-census-2020
+7283386,Changshu,CN,1230599,2020,china-census-2020
+7290466,Pasig City,PH,853050,2024,wikidata
+7576887,Hezhou,CN,560686,2020,china-census-2020
+7626690,Pimpri-Chinchwad,IN,1727692,2011,wikipedia
+7648070,Balbala,DJ,554350,2024,wikipedia
+7802746,Sadr City,IQ,1211849,2018,wikipedia
+7828758,Saipan,MP,43385,2020,wikipedia
+8307074,Mulenvos,AO,882014,2024,wikidata
+8335361,Ulanqab,CN,394269,2020,china-census-2020
+8347664,Ordos,CN,671048,2020,china-census-2020
+8400694,Taizhou,CN,1485502,2020,china-census-2020
+8469289,Ōta,JP,744849,2024,wikipedia
+8556321,La Ceiba,HN,232696,2023,wikipedia
+8581443,South Tangerang,ID,1429529,2024,wikipedia
+8601412,Santo Domingo Este,DO,1029117,2022,wikipedia
+8740209,Nasinu,FJ,92043,2017,wikipedia
+9072919,Rizhao,CN,1147175,2020,china-census-2020
+10630003,Xuzhou,CN,2845552,2020,china-census-2020
+10794003,Panjin,CN,846500,2020,wikipedia
+10859300,Lianyungang,CN,1071019,2020,china-census-2020
+10942359,Baoji,CN,1107702,2020,china-census-2020
+11204413,El Mourouj,TN,120732,2022,wikipedia
+11611609,Sagamihara,JP,723470,2021,wikipedia
+11838258,Bayan Nur,CN,413117,2020,china-census-2020
+11995100,Bazhong,CN,1064766,2020,wikipedia
+12226438,Ciudad de la Paz,GQ,2000,2022,wikipedia
+12324556,Shizuishan,CN,422043,2020,china-census-2020
+12358576,Wanzhou,CN,700000,2020,wikipedia
+12359313,Qingyang,CN,949200,2020,wikipedia
+12498284,El Alto,BO,885035,2024,wikipedia
+12908892,New Taipei City,TW,4041149,2026,wikidata
+13512505,Lüliang,CN,456355,2020,wikipedia
+13527317,Sé,MO,52200,2013,wikipedia
+8063361,Ngerulmud,PW,318,2020,wikipedia

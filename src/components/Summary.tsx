@@ -51,6 +51,7 @@ export function Summary({ game, onPlayAgain }: Props) {
           Imagery: NASA GIBS and <a href="https://s2maps.eu" target="_blank" rel="noreferrer">Sentinel-2 cloudless</a> by
           EOX (modified Copernicus data 2016 &amp; 2017). Cities:{' '}
           <a href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0.
+          Populations: Wikipedia and Wikidata.
         </p>
       </section>
     </div>

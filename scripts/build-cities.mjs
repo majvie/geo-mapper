@@ -37,14 +37,25 @@ const EXCLUDED = new Set([
   1259652, // Pimpri (duplicate of Pimpri-Chinchwad)
   1793036, 1802875, 1798425, // Chengtangcun, Guankou, Puyang (Zhejiang): regional totals
   1261162, 1642548, 1183460, 12165956, // Nowrangapur, Jepara, Bannu, Kallakurichi: regional totals
+  1786455, 7602670, // Yishui, Zhucheng: county totals
+  1272423, // Dombivali (one municipality with Kalyan)
+  1808316, // Heshan (Yiyang)
+  833262, // Čair (Skopje)
+  1931681, // Victoria (Hong Kong)
 ])
 const EXCLUDED_NAMES = new Set(['Hanjishart', 'Rasapūdipalem', 'Malingao', 'Budta'])
 
 // GeoNames flags no capital for these two. Ramallah is the administrative seat.
 const EXTRA_CAPITALS = new Set([281184 /* Jerusalem */, 282239 /* Ramallah */])
 
-// GeoNames has 0 for Ngerulmud; this is its state, Melekeok (2020 census).
-const POPULATIONS = new Map([[8063361, 318]])
+// Populations in GeoNames are often old and undated. scripts/populations.csv has newer
+// figures with their year and source; docs/populations.md explains how it was made.
+const POPULATIONS = new Map(
+  (await readFile(new URL('populations.csv', import.meta.url), 'utf8')).trim().split('\n').slice(1).map((line) => {
+    const [, id, population, year] = line.match(/^(\d+),.*,[A-Z]{2},(\d+),(\d*),[^,]*$/)
+    return [Number(id), { population: Number(population), year }]
+  }),
+)
 
 const RENAMED_CITIES = { Köln: 'Cologne' }
 const RENAMED_COUNTRIES = { 'Palestinian Territory': 'Palestine' }
@@ -84,7 +95,8 @@ const all = rows(strFromU8(unzipSync(zip)['cities15000.txt']))
     feature: r[7],
     code: r[8],
     region: regions.get(`${r[8]}.${r[10]}`),
-    population: POPULATIONS.get(Number(r[0])) ?? Number(r[14]),
+    population: POPULATIONS.get(Number(r[0]))?.population ?? Number(r[14]),
+    year: POPULATIONS.get(Number(r[0]))?.year ?? '',
     capital: (r[7] === 'PPLC' && !TERRITORIES.has(r[8])) || EXTRA_CAPITALS.has(Number(r[0])),
   }))
   // PPLX = section of a populated place; PPLH/PPLQ/PPLW = historical or abandoned
@@ -109,12 +121,12 @@ const displayName = (c) => (seen.get(label(c)).length > 1 && c.region ? `${c.nam
 
 const csv = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v))
 // country_shape is the country's id in the world-atlas border file (its ISO number).
-const header = ['id', 'name', 'country', 'country_code', 'continent', 'lat', 'lng', 'population', 'is_capital', 'country_shape']
+const header = ['id', 'name', 'country', 'country_code', 'continent', 'lat', 'lng', 'population', 'is_capital', 'country_shape', 'population_year']
 const body = [...selected]
   .sort((a, b) => b.population - a.population || a.id - b.id)
   .map((c) => {
     const country = countries.get(c.code)
-    return [c.id, displayName(c), country.name, c.code, country.continent, c.lat, c.lng, c.population, c.capital ? 1 : 0, country.shape]
+    return [c.id, displayName(c), country.name, c.code, country.continent, c.lat, c.lng, c.population, c.capital ? 1 : 0, country.shape, c.year]
   })
 
 await mkdir(new URL('.', OUT), { recursive: true })
